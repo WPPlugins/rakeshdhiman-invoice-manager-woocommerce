@@ -1,0 +1,15 @@
+/* RakeshDhiman Invoice Manager for WooCommerce - Admin Order Actions */
+
+/* Invoice action icon in orders list */
+.wc-action-button-view.wcdi-invoice::after,
+.wc-action-button-wcdi-invoice::after {
+	font-family: Dashicons;
+	content: "\f497";
+}
+
+/* Packing slip action icon in orders list */
+.wc-action-button-view.wcdi-packing-slip::after,
+.wc-action-button-wcdi-packing-slip::after {
+	font-family: Dashicons;
+	content: "\f480";
+}

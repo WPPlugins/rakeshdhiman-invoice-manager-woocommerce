@@ -1,0 +1,107 @@
+<?php
+/**
+ * Plugin Name:       RakeshDhiman Invoice Manager for WooCommerce
+ * Description:       Generates WooCommerce invoices with automatic numbering, company branding, product table, and bank details. View and print from admin and customer My Account pages, with PDF download powered by Dompdf. Supports HPOS and WordPress Multisite.
+ * Version:           2.0.4
+ * Author:            Rakesh Kumar
+ * Author URI:        https://github.com/rakeshdhiman644
+ * Requires at least: 6.5
+ * Requires PHP:      8.0
+ * Requires Plugins:  woocommerce
+ * Text Domain:       rakeshdhiman-invoice-manager-woocommerce
+ * Domain Path:       /languages
+ * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ *
+ * @package  RakeshDhiman_Invoice_Manager_for_WooCommerce
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'WCDI_FILE', __FILE__ );
+define( 'WCDI_PATH', plugin_dir_path( __FILE__ ) );
+define( 'WCDI_URL', plugin_dir_url( __FILE__ ) );
+define( 'WCDI_VERSION', '2.0.4' );
+
+// Load Composer autoloader for Dompdf.
+$wcdi_autoload = WCDI_PATH . 'vendor/autoload.php';
+if ( file_exists( $wcdi_autoload ) ) {
+	require_once $wcdi_autoload;
+}
+
+require_once WCDI_PATH . 'includes/class-wcdi-settings.php';
+require_once WCDI_PATH . 'includes/class-wcdi-invoice-manager.php';
+require_once WCDI_PATH . 'includes/class-wcdi-pdf-generator.php';
+
+register_activation_hook( WCDI_FILE, array( 'WCDI_Settings', 'activate' ) );
+register_deactivation_hook( WCDI_FILE, 'wcdi_deactivate' );
+
+/**
+ * Returns true when the Pro add-on plugin is active.
+ * Pro plugin hooks 'wcdi_is_pro' filter to return true.
+ */
+function wcdi_is_pro_active() {
+	return (bool) apply_filters( 'wcdi_is_pro', false );
+}
+
+/**
+ * Clean up transients and temporary data on deactivation.
+ */
+function wcdi_deactivate() {
+	delete_option( 'wcdi_invoice_sequence_lock' );
+
+	if ( class_exists( 'WCDI_PDF_Generator' ) ) {
+		WCDI_PDF_Generator::clear_cache();
+	}
+}
+
+add_action(
+	'before_woocommerce_init',
+	static function () {
+		if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', WCDI_FILE, true );
+		}
+	}
+);
+
+add_action(
+	'plugins_loaded',
+	static function () {
+		// Allow Pro add-on to bootstrap after free plugin classes are loaded.
+		do_action( 'wcdi_loaded' );
+
+		if ( is_admin() ) {
+			WCDI_Settings::init();
+			add_action( 'wp_ajax_wcdi_get_preview_invoice', array( 'WCDI_Invoice_Manager', 'ajax_preview_invoice' ) );
+		}
+
+		if ( class_exists( 'WooCommerce' ) ) {
+			// Allow Pro add-on to register WooCommerce-dependent hooks.
+			do_action( 'wcdi_init' );
+
+			WCDI_Invoice_Manager::init();
+
+			// Allow guest customers to view/download invoices via order key.
+			add_action( 'admin_post_nopriv_wcdi_invoice', array( 'WCDI_Invoice_Manager', 'render_invoice' ) );
+			add_action( 'admin_post_nopriv_wcdi_invoice_pdf', array( 'WCDI_Invoice_Manager', 'download_invoice_pdf' ) );
+
+			return;
+		}
+
+		add_action(
+			'admin_notices',
+			static function () {
+				if ( ! current_user_can( 'activate_plugins' ) ) {
+					return;
+				}
+
+				printf(
+					'<div class="notice notice-warning"><p>%s</p></div>',
+					esc_html__( 'RakeshDhiman Invoice Manager for WooCommerce requires WooCommerce to be active.', 'rakeshdhiman-invoice-manager-woocommerce' )
+				);
+			}
+		);
+	}
+);

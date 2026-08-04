@@ -1,0 +1,382 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: RakeshDhiman Invoice Manager for WooCommerce 2.0.3\\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rakeshdhiman-invoice-manager-woocommerce\\n"
+"POT-Creation-Date: 2026-05-02 00:00+0000\\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\\n"
+"Language-Team: LANGUAGE <LL@li.org>\\n"
+"MIME-Version: 1.0\\n"
+"Content-Type: text/plain; charset=UTF-8\\n"
+"Content-Transfer-Encoding: 8bit\\n"
+"X-Domain: rakeshdhiman-invoice-manager-woocommerce\\n"
+
+#: includes/class-wcdi-settings.php:193
+msgid "%s is required."
+msgstr ""
+
+#: includes/class-wcdi-settings.php:546
+msgid "(Required)"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:340
+msgid "Accent Color"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:209
+msgid "Account No."
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:418
+#: templates/default-invoice-layout.php:82
+msgid "Amount"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:650
+msgid "Authorized Signature"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:522
+msgid "Available placeholders"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:211
+#: includes/class-wcdi-settings.php:413
+msgid "Bank & Branch"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:401
+msgid "Bank Account Name"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:405
+msgid "Bank Account Number"
+msgstr ""
+
+#: templates/default-invoice-layout.php:160
+msgid "Bank Details"
+msgstr ""
+
+#: templates/default-invoice-layout.php:63
+msgid "Bill To"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:528
+msgid "Billing details not available."
+msgstr ""
+
+#: includes/class-wcdi-settings.php:376
+msgid "Change the HSN column text, for example HSN, SAC, SKU, or any custom label."
+msgstr ""
+
+#: includes/class-wcdi-settings.php:383
+#: includes/class-wcdi-settings.php:390
+msgid "Choose Image"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:348
+#: includes/class-wcdi-settings.php:536
+msgid "Company Address"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:356
+#: includes/class-wcdi-settings.php:538
+msgid "Company Email"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:160
+msgid "Company Email must be a valid email address."
+msgstr ""
+
+#: includes/class-wcdi-settings.php:344
+#: includes/class-wcdi-settings.php:535
+msgid "Company Name"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:352
+#: includes/class-wcdi-settings.php:537
+msgid "Company Phone"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:450
+msgid "Custom HTML/CSS layout"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:464
+msgid "Custom Template CSS"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:456
+msgid "Custom Template HTML"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:449
+msgid "Default plugin layout"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:425
+msgid "Delete Data on Uninstall"
+msgstr ""
+
+#: templates/default-invoice-layout.php:135
+msgid "Delivery Charge"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:416
+#: templates/default-invoice-layout.php:80
+msgid "Disc."
+msgstr ""
+
+#: includes/class-wcdi-settings.php:368
+msgid "Display the HSN column on invoices."
+msgstr ""
+
+#: templates/default-invoice-layout.php:172
+msgid "Due Amount"
+msgstr ""
+
+#: templates/default-invoice-layout.php:27
+msgid "Email : "
+msgstr ""
+
+#: includes/class-wcdi-settings.php:328
+msgid "Fields marked Required must be filled before saving. Optional fields can still be left blank and will be hidden on the invoice."
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:650
+msgid "For %s"
+msgstr ""
+
+#: templates/default-invoice-layout.php:30
+msgid "GSTIN - "
+msgstr ""
+
+#: includes/class-wcdi-settings.php:360
+msgid "GSTIN / Tax ID"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:93
+msgid "HSN Code"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:373
+msgid "HSN Label"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:506
+msgid "HTML placeholders"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:409
+msgid "IFSC / SWIFT"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:210
+msgid "IFSC Code"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:165
+msgid "Invalid order."
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:56
+msgid "Invoice"
+msgstr ""
+
+#: templates/default-invoice-layout.php:47
+msgid "Invoice Date"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:446
+msgid "Invoice Layout Mode"
+msgstr ""
+
+#: templates/default-invoice-layout.php:39
+msgid "Invoice Number"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:434
+msgid "Invoice Prefix"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:94
+#: includes/class-wcdi-settings.php:95
+msgid "Invoice Settings"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:336
+#: includes/class-wcdi-settings.php:534
+msgid "Invoice Title"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:380
+#: includes/class-wcdi-settings.php:539
+msgid "Logo URL"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:172
+msgid "Logo URL must be a valid URL."
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:414
+#: templates/default-invoice-layout.php:78
+msgid "MRP"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:208
+msgid "Name"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:438
+msgid "Next Invoice Number"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:417
+#: templates/default-invoice-layout.php:154
+msgid "Notes"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:442
+msgid "Number Padding"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:84
+msgid "Open Invoice"
+msgstr ""
+
+#: templates/default-invoice-layout.php:43
+msgid "Order Number"
+msgstr ""
+
+#: templates/default-invoice-layout.php:52
+msgid "Payment Method"
+msgstr ""
+
+#: templates/default-invoice-layout.php:24
+msgid "Phone - "
+msgstr ""
+
+#: templates/invoice.php:42
+msgid "Print Invoice"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:403
+#: templates/default-invoice-layout.php:73
+msgid "Product/Service"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:413
+#: templates/default-invoice-layout.php:77
+msgid "Qty"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:415
+#: templates/default-invoice-layout.php:79
+msgid "Rate"
+msgstr ""
+
+#: templates/default-invoice-layout.php:143
+msgid "Received"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:429
+msgid "Remove plugin settings, invoice meta, and HSN meta when the plugin is uninstalled."
+msgstr ""
+
+#: includes/class-wcdi-settings.php:311
+msgid "Settings"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:364
+msgid "Show HSN Column"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:397
+msgid "Shown below the signature. You can use {{company_name}} in this text."
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:487
+#: templates/default-invoice-layout.php:186
+msgid "Signature"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:394
+msgid "Signature Label"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:387
+msgid "Signature URL"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:452
+msgid "Switch to custom mode to render invoices using the HTML and CSS entered below."
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:417
+#: includes/class-wcdi-invoice-manager.php:551
+#: includes/class-wcdi-invoice-manager.php:558
+#: templates/default-invoice-layout.php:81
+msgid "Tax"
+msgstr ""
+
+#: templates/default-invoice-layout.php:125
+msgid "Taxable Amount"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:421
+#: templates/default-invoice-layout.php:180
+msgid "Terms and Conditions"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:480
+msgid "Text placeholders"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:327
+msgid "These fields control the business details and invoice layout used on every generated WooCommerce invoice."
+msgstr ""
+
+#: includes/class-wcdi-settings.php:467
+msgid "This CSS is loaded only when custom layout mode is enabled."
+msgstr ""
+
+#: templates/default-invoice-layout.php:119
+msgid "Total Amount (In Words):"
+msgstr ""
+
+#: templates/default-invoice-layout.php:139
+msgid "Total Payable"
+msgstr ""
+
+#: templates/default-invoice-layout.php:120
+msgid "Total Quantity:"
+msgstr ""
+
+#: includes/class-wcdi-settings.php:527
+msgid "Use HTML placeholders when you need prebuilt blocks such as product rows, billing lines, or the logo image element."
+msgstr ""
+
+#: includes/class-wcdi-settings.php:459
+msgid "Use placeholders like {{invoice_number}}, {{company_name}}, {{products_rows_html}}, {{billing_lines_html}}, {{logo_html}}, and {{signature_html}} inside your markup."
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:94
+msgid "Used on the invoice product table."
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:69
+msgid "View Invoice"
+msgstr ""
+
+#: dynamic-invoice-for-woocommerce.php:63
+msgid "Dynamic Invoice for WooCommerce requires WooCommerce to be active."
+msgstr ""
+
+#: includes/class-wcdi-settings.php:326
+msgid "WooCommerce Invoice Settings"
+msgstr ""
+
+#: includes/class-wcdi-invoice-manager.php:169
+msgid "You are not allowed to view this invoice."
+msgstr ""
+

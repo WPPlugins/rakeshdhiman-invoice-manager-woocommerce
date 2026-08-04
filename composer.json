@@ -1,0 +1,11 @@
+{
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "dompdf/dompdf": "^3.1"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}

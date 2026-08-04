@@ -1,0 +1,39 @@
+jQuery(
+	function ($) {
+		var mediaConfig = window.wcdiAdminMedia || {};
+
+		$( '.wcdi-media-button' ).on(
+			'click',
+			function (event) {
+				event.preventDefault();
+
+				var button  = $( this );
+				var target  = $( button.data( 'target' ) );
+				var idField = button.data( 'id-target' ) ? $( button.data( 'id-target' ) ) : null;
+				var frame   = wp.media(
+					{
+						title: mediaConfig.selectTitle || 'Select image',
+						button: {
+							text: mediaConfig.useImage || 'Use image'
+						},
+						multiple: false
+					}
+				);
+
+				frame.on(
+					'select',
+					function () {
+						var attachment = frame.state().get( 'selection' ).first().toJSON();
+						target.val( attachment.url ).trigger( 'change' );
+						// Store attachment ID so URL can be re-resolved if site domain changes.
+						if ( idField ) {
+							idField.val( attachment.id );
+						}
+					}
+				);
+
+				frame.open();
+			}
+		);
+	}
+);

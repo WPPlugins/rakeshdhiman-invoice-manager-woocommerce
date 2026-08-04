@@ -1,0 +1,169 @@
+/*
+ * Screen-view chrome for the invoice viewer page (toolbar, buttons, page
+ * wrapper). Loaded only for admin/customer screen views - the default
+ * invoice.css handles the PDF/print layout itself.
+ */
+body {
+	margin: 0;
+	color: #222;
+	font-family: "Segoe UI", Arial, sans-serif;
+	font-size: 13px;
+	background: #ececec;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+
+.wcdi-toolbar {
+	width: 100%;
+	max-width: 900px;
+	margin: 24px auto 0;
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.wcdi-company-line,
+.wcdi-billing-line {
+	margin: 0;
+}
+
+.main-wrapper {
+	background: #fff !important;
+}
+
+/*.wcdi-btn {
+	border: 0;
+	border-radius: 999px;
+	padding: 10px 16px;
+	background: var(--wcdi-accent);
+	color: #fff;
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+}
+
+.wcdi-btn-outline {
+	background: transparent;
+	color: var(--wcdi-accent);
+	border: 2px solid var(--wcdi-accent);
+}*/
+
+.wcdi-btn {
+	border: 0;
+	border-radius: 999px;
+	padding: 10px 16px;
+	background: if(
+		style(--wcdi-accent: #fff): #000;
+		style(--wcdi-accent: #ffffff): #000;
+		else:var(--wcdi-accent);
+	);
+	color: #fff; /* Fallback */
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+}
+
+.wcdi-btn-outline {
+	background: transparent;
+	color: if(
+		style(--wcdi-accent: #fff): #000;
+		style(--wcdi-accent: #ffffff): #000;
+		else:var(--wcdi-accent);
+	);
+	border: 2px solid if(
+		style(--wcdi-accent: #fff): #000;
+		style(--wcdi-accent: #ffffff): #000;
+		else:var(--wcdi-accent);
+	);
+}
+
+.wcdi-custom-page {
+	width: 100%;
+	max-width: 900px;
+	min-height: 1123px;
+	background: #fff;
+	margin: 20px auto 30px;
+	padding: 36px 40px 32px;
+	box-shadow: 0 2px 16px rgba(0, 0, 0, 0.13);
+}
+
+.wcdi-custom-logo {
+	max-width: 220px;
+	height: auto;
+	display: block;
+}
+
+.wcdi-custom-logo-placeholder {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	background: var(--wcdi-accent);
+	color: #fff;
+	font-size: 24px;
+	font-weight: 700;
+}
+
+.wcdi-custom-signature {
+	max-width: 220px;
+	height: auto;
+	display: block;
+}
+
+.wcdi-custom-signature-line {
+	width: 180px;
+	border-top: 1px solid #111827;
+	height: 24px;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.wcdi-products-table th,
+.wcdi-products-table td,
+.wcdi-bank-table td {
+	border: 1px solid #d1d5db;
+	padding: 8px;
+	vertical-align: top;
+}
+
+.wcdi-products-table td {
+	text-align: center;
+}
+
+.wcdi-products-table .wcdi-right {
+	text-align: right;
+}
+
+.wcdi-products-table .wcdi-left {
+	text-align: left;
+}
+
+@media print {
+	body {
+		background: #fff;
+	}
+
+	.wcdi-toolbar {
+		display: none;
+	}
+
+	.wcdi-custom-page {
+		width: 100%;
+		min-height: auto;
+		margin: 0;
+		padding: 0;
+		box-shadow: none;
+	}
+}
