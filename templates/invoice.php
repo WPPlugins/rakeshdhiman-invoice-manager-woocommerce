@@ -39,7 +39,13 @@ $accent_color       = ! empty( $invoice['accent_color'] ) ? sanitize_hex_color( 
 	$accent_overrides = '
 	.wcdi-logo-initials{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 	.wcdi-logo-placeholder{background:' . esc_html( $accent_color ? $accent_color : '#5b2c8d' ) . ';}
-	.wcdi-title{color:' . esc_html( $accent_color ? $accent_color : '#5b2c8d' ) . ';}
+	.wcdi-title{
+			color:' . esc_attr(
+				( '#fff' === strtolower( $accent_color ) || '#ffffff' === strtolower( $accent_color ) )
+					? '#000'
+					: $accent_color
+			) . ';
+		}
 	.wcdi-products thead tr{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 	.wcdi-total-payable td{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 	.wcdi-custom-logo-placeholder{background:' . esc_html( $accent_color ) . ';color:#fff;}

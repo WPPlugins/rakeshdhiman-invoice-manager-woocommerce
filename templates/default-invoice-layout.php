@@ -46,7 +46,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 								</tr>
 								<tr>
 									<td><?php esc_html_e( 'Order Number', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></td>
-									<td><?php echo esc_html( $invoice['order_number'] ); ?></td>
+									<td>#<?php echo esc_html( $invoice['order_number'] ); ?></td>
 								</tr>
 								<tr>
 									<td><?php esc_html_e( 'Invoice Date', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></td>

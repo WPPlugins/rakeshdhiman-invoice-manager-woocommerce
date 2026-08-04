@@ -12,7 +12,25 @@ class WCDI_Invoice_Manager {
 		add_action( 'admin_post_wcdi_invoice_pdf', array( __CLASS__, 'download_invoice_pdf' ) );
 		add_filter( 'woocommerce_my_account_my_orders_actions', array( __CLASS__, 'add_my_account_action' ), 10, 2 );
 		add_filter( 'woocommerce_admin_order_actions', array( __CLASS__, 'add_admin_order_action' ), 10, 2 );
-		add_action( 'woocommerce_admin_order_data_after_order_details', array( __CLASS__, 'render_admin_button' ) );
+		// add_action( 'woocommerce_admin_order_data_after_order_details', array( __CLASS__, 'render_admin_button' ) );
+
+		add_action( 'add_meta_boxes', function() {
+
+			$screen = wc_get_page_screen_id( 'shop-order' );
+
+			remove_meta_box( 'wcdi_invoice_box', $screen, 'side' );
+
+			add_meta_box(
+				'wcdi_invoice_box',
+				__( 'Order Tools', 'rakeshdhiman-invoice-manager-woocommerce' ),
+				array( __CLASS__, 'render_admin_button' ),
+				$screen,
+				'side',
+				'high'
+			);
+
+		}, 100 );
+
 		add_action( 'woocommerce_product_options_inventory_product_data', array( __CLASS__, 'render_hsn_field' ) );
 		add_action( 'woocommerce_process_product_meta', array( __CLASS__, 'save_hsn_field' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_admin_order_assets' ) );
@@ -133,13 +151,13 @@ class WCDI_Invoice_Manager {
 		try {
 			$fresh_order = wc_get_order( $order_id );
 			$existing    = $fresh_order instanceof WC_Order
-				? $fresh_order->get_meta( '_wcdi_invoice_number', true )
-				: '';
+			? $fresh_order->get_meta( '_wcdi_invoice_number', true )
+			: '';
 
 			if ( '' !== (string) $existing ) {
 				$existing_sequence = $fresh_order instanceof WC_Order
-					? $fresh_order->get_meta( '_wcdi_invoice_sequence', true )
-					: '';
+				? $fresh_order->get_meta( '_wcdi_invoice_sequence', true )
+				: '';
 				$order->update_meta_data( '_wcdi_invoice_number', $existing );
 				if ( '' !== (string) $existing_sequence ) {
 					$order->update_meta_data( '_wcdi_invoice_sequence', $existing_sequence );
@@ -233,59 +251,65 @@ class WCDI_Invoice_Manager {
 		}
 
 		printf(
-			'<p><a class="button button-secondary" style="margin-top: 1rem;" href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a></p>',
+			'<p><a class="button button-secondary" href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a></p>',
 			esc_url( self::get_invoice_url( $order, 'admin' ) ),
 			esc_html__( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' )
 		);
-	}
 
-	public static function render_hsn_field() {
-		echo '<div class="options_group">';
-		woocommerce_wp_text_input(
-			array(
-				'id'          => '_wcdi_hsn_code',
-				'label'       => __( 'HSN Code', 'rakeshdhiman-invoice-manager-woocommerce' ),
-				'description' => __( 'Used on the invoice product table.', 'rakeshdhiman-invoice-manager-woocommerce' ),
-				'desc_tip'    => true,
-			)
-		);
-		echo '</div>';
-	}
+        /**
+	     * Allow Pro version to add more buttons.
+	     */
+        do_action( 'wcdi_admin_order_buttons', $order );
 
-	public static function save_hsn_field( $product_id ) {
-		$nonce = isset( $_POST['woocommerce_meta_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['woocommerce_meta_nonce'] ) ) : '';
+    }
 
-		if (
-			! current_user_can( 'edit_post', $product_id )
-			|| ! $nonce
-			|| ! wp_verify_nonce( $nonce, 'woocommerce_save_data' )
-			|| wp_is_post_revision( $product_id )
-		) {
-			return;
-		}
+    public static function render_hsn_field() {
+    	echo '<div class="options_group">';
+    	woocommerce_wp_text_input(
+    		array(
+    			'id'          => '_wcdi_hsn_code',
+    			'label'       => __( 'HSN Code', 'rakeshdhiman-invoice-manager-woocommerce' ),
+    			'description' => __( 'Used on the invoice product table.', 'rakeshdhiman-invoice-manager-woocommerce' ),
+    			'desc_tip'    => true,
+    		)
+    	);
+    	echo '</div>';
+    }
 
-		if ( isset( $_POST['_wcdi_hsn_code'] ) ) {
-			update_post_meta( $product_id, '_wcdi_hsn_code', sanitize_text_field( wp_unslash( $_POST['_wcdi_hsn_code'] ) ) );
-		}
-	}
+    public static function save_hsn_field( $product_id ) {
+    	$nonce = isset( $_POST['woocommerce_meta_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['woocommerce_meta_nonce'] ) ) : '';
 
-	public static function get_invoice_url( WC_Order $order, $context = 'customer' ) {
-		$args = array(
-			'action'   => 'wcdi_invoice',
-			'order_id' => $order->get_id(),
-		);
+    	if (
+    		! current_user_can( 'edit_post', $product_id )
+    		|| ! $nonce
+    		|| ! wp_verify_nonce( $nonce, 'woocommerce_save_data' )
+    		|| wp_is_post_revision( $product_id )
+    	) {
+    		return;
+    	}
 
-		if ( 'admin' === $context ) {
-			$args['_wpnonce'] = wp_create_nonce( 'wcdi_invoice_' . $order->get_id() );
-		} else {
-			$args['key'] = $order->get_order_key();
-		}
+    	if ( isset( $_POST['_wcdi_hsn_code'] ) ) {
+    		update_post_meta( $product_id, '_wcdi_hsn_code', sanitize_text_field( wp_unslash( $_POST['_wcdi_hsn_code'] ) ) );
+    	}
+    }
 
-		return add_query_arg( $args, admin_url( 'admin-post.php' ) );
-	}
+    public static function get_invoice_url( WC_Order $order, $context = 'customer' ) {
+    	$args = array(
+    		'action'   => 'wcdi_invoice',
+    		'order_id' => $order->get_id(),
+    	);
 
-	public static function is_custom_template_enabled( $settings = null ) {
-		$settings = is_array( $settings ) ? $settings : WCDI_Settings::get_settings();
+    	if ( 'admin' === $context ) {
+    		$args['_wpnonce'] = wp_create_nonce( 'wcdi_invoice_' . $order->get_id() );
+    	} else {
+    		$args['key'] = $order->get_order_key();
+    	}
+
+    	return add_query_arg( $args, admin_url( 'admin-post.php' ) );
+    }
+
+    public static function is_custom_template_enabled( $settings = null ) {
+    	$settings = is_array( $settings ) ? $settings : WCDI_Settings::get_settings();
 
 		/**
 		 * Custom HTML/CSS invoice templates are a Pro-only feature. Their
@@ -575,8 +599,8 @@ class WCDI_Invoice_Manager {
 			*/
 
 			$mrp_total = $subtotal_gross > 0
-				? $subtotal_gross
-				: self::fallback_mrp_total( $product, $qty );
+			? $subtotal_gross
+			: self::fallback_mrp_total( $product, $qty );
 
 			/*
 			|--------------------------------------------------------------------------
@@ -618,8 +642,8 @@ class WCDI_Invoice_Manager {
 			*/
 
 			$discount_percent = $line_subtotal > 0
-				? round( ( $discount_total / $line_subtotal ) * 100, 2 )
-				: 0;
+			? round( ( $discount_total / $line_subtotal ) * 100, 2 )
+			: 0;
 
 			$total_quantity += $qty;
 
@@ -684,8 +708,8 @@ class WCDI_Invoice_Manager {
 				),
 
 				'discount_meta' => $discount_percent > 0
-					? '(' . wc_format_decimal( $discount_percent, 2 ) . '%)'
-					: '',
+				? '(' . wc_format_decimal( $discount_percent, 2 ) . '%)'
+				: '',
 
 				/*
 				|--------------------------------------------------------------------------
@@ -699,8 +723,8 @@ class WCDI_Invoice_Manager {
 				),
 
 				'tax_meta' => $tax_rate_percent > 0
-					? '(' . wc_format_decimal( $tax_rate_percent, 2 ) . '%)'
-					: '',
+				? '(' . wc_format_decimal( $tax_rate_percent, 2 ) . '%)'
+				: '',
 
 				/*
 				|--------------------------------------------------------------------------
@@ -882,400 +906,400 @@ class WCDI_Invoice_Manager {
 			'{{order_currency}}'          => esc_html( $invoice['order_currency'] ?? '' ),
 		);
 
-		return $replacements;
-	}
+return $replacements;
+}
 
-	protected static function render_lines_html( $lines, $class_name ) {
-		$html = '';
+protected static function render_lines_html( $lines, $class_name ) {
+	$html = '';
 
-		foreach ( (array) $lines as $line ) {
-			$html .= sprintf(
-				'<p class="%1$s">%2$s</p>',
-				esc_attr( $class_name ),
-				esc_html( $line )
-			);
-		}
-
-		return $html;
-	}
-
-	protected static function render_products_rows_html( $products, $show_hsn_column = true ) {
-		$html = '';
-
-		foreach ( (array) $products as $key => $product ) {
-			$html .= '<tr>';
-			$html .= '<td>' . esc_html( $key + 1 ?? '' ) . '</td>';
-			$html .= '<td class="wcdi-left">' . esc_html( $product['name'] ?? '' ) . '</td>';
-
-			if ( $show_hsn_column ) {
-				$html .= '<td class="wcdi-right">' . esc_html( ! empty( $product['hsn'] ) ? $product['hsn'] : '-' ) . '</td>';
-			}
-
-			$html .= '<td class="wcdi-right">' . esc_html( $product['quantity'] ?? '' ) . '</td>';
-			$html .= '<td class="wcdi-right">' . esc_html( $product['mrp'] ?? '' ) . '</td>';
-			$html .= '<td class="wcdi-right">' . esc_html( $product['rate'] ?? '' ) . '</td>';
-			$html .= '<td class="wcdi-right">' . esc_html( $product['discount'] ?? '' );
-
-			if ( ! empty( $product['discount_meta'] ) ) {
-				$html .= ' <small>' . esc_html( $product['discount_meta'] ) . '</small>';
-			}
-
-			$html .= '</td>';
-			$html .= '<td class="wcdi-right">' . esc_html( $product['tax'] ?? '' );
-
-			if ( ! empty( $product['tax_meta'] ) ) {
-				$html .= ' <small>' . esc_html( $product['tax_meta'] ) . '</small>';
-			}
-
-			$html .= '</td>';
-			$html .= '<td class="wcdi-right">' . esc_html( $product['amount'] ?? '' ) . '</td>';
-			$html .= '</tr>';
-		}
-
-		return $html;
-	}
-
-	protected static function render_products_table_html( $products, $show_hsn_column = true, $hsn_label = 'HSN' ) {
-		$columns = array(
-			'<th>#</th>',
-			'<th class="wcdi-left">' . esc_html__( 'Product/Service', 'rakeshdhiman-invoice-manager-woocommerce' ) . '</th>',
+	foreach ( (array) $lines as $line ) {
+		$html .= sprintf(
+			'<p class="%1$s">%2$s</p>',
+			esc_attr( $class_name ),
+			esc_html( $line )
 		);
+	}
+
+	return $html;
+}
+
+protected static function render_products_rows_html( $products, $show_hsn_column = true ) {
+	$html = '';
+
+	foreach ( (array) $products as $key => $product ) {
+		$html .= '<tr>';
+		$html .= '<td>' . esc_html( $key + 1 ?? '' ) . '</td>';
+		$html .= '<td class="wcdi-left">' . esc_html( $product['name'] ?? '' ) . '</td>';
 
 		if ( $show_hsn_column ) {
-			$columns[] = '<th class="wcdi-right">' . esc_html( $hsn_label ) . '</th>';
+			$html .= '<td class="wcdi-right">' . esc_html( ! empty( $product['hsn'] ) ? $product['hsn'] : '-' ) . '</td>';
 		}
 
-		$columns = array_merge(
-			$columns,
-			array(
-				'<th class="wcdi-right">' . esc_html__( 'Qty', 'rakeshdhiman-invoice-manager-woocommerce' ) . '</th>',
-				'<th class="wcdi-right">' . esc_html__( 'MRP', 'rakeshdhiman-invoice-manager-woocommerce' ) . ' <small>(Incl. Tax)</small></th>',
-				'<th class="wcdi-right">' . esc_html__( 'Rate', 'rakeshdhiman-invoice-manager-woocommerce' ) . ' <small>(Excl. Tax)</small></th>',
-				'<th class="wcdi-right">' . esc_html__( 'Disc.', 'rakeshdhiman-invoice-manager-woocommerce' ) . '</th>',
-				'<th class="wcdi-right">' . esc_html__( 'Tax', 'rakeshdhiman-invoice-manager-woocommerce' ) . '</th>',
-				'<th class="wcdi-right">' . esc_html__( 'Amount', 'rakeshdhiman-invoice-manager-woocommerce' ) . ' <small>(Incl. Tax)</small></th>',
-			)
-		);
+		$html .= '<td class="wcdi-right">' . esc_html( $product['quantity'] ?? '' ) . '</td>';
+		$html .= '<td class="wcdi-right">' . esc_html( $product['mrp'] ?? '' ) . '</td>';
+		$html .= '<td class="wcdi-right">' . esc_html( $product['rate'] ?? '' ) . '</td>';
+		$html .= '<td class="wcdi-right">' . esc_html( $product['discount'] ?? '' );
 
-		return '<table class="wcdi-products-table"><thead><tr>' . implode( '', $columns ) . '</tr></thead><tbody>' . self::render_products_rows_html( $products, $show_hsn_column ) . '</tbody></table>';
+		if ( ! empty( $product['discount_meta'] ) ) {
+			$html .= ' <small>' . esc_html( $product['discount_meta'] ) . '</small>';
+		}
+
+		$html .= '</td>';
+		$html .= '<td class="wcdi-right">' . esc_html( $product['tax'] ?? '' );
+
+		if ( ! empty( $product['tax_meta'] ) ) {
+			$html .= ' <small>' . esc_html( $product['tax_meta'] ) . '</small>';
+		}
+
+		$html .= '</td>';
+		$html .= '<td class="wcdi-right">' . esc_html( $product['amount'] ?? '' ) . '</td>';
+		$html .= '</tr>';
 	}
 
-	protected static function render_tax_rows_html( $tax_rows ) {
-		$html = '';
+	return $html;
+}
 
-		foreach ( (array) $tax_rows as $tax_row ) {
-			$html .= sprintf(
-				'<tr class="wcdi-tax-row"><td>%1$s</td><td>%2$s</td></tr>',
-				esc_html( $tax_row['label'] ?? '' ),
-				esc_html( $tax_row['amount'] ?? '' )
-			);
-		}
+protected static function render_products_table_html( $products, $show_hsn_column = true, $hsn_label = 'HSN' ) {
+	$columns = array(
+		'<th>#</th>',
+		'<th class="wcdi-left">' . esc_html__( 'Product/Service', 'rakeshdhiman-invoice-manager-woocommerce' ) . '</th>',
+	);
 
-		return $html;
+	if ( $show_hsn_column ) {
+		$columns[] = '<th class="wcdi-right">' . esc_html( $hsn_label ) . '</th>';
 	}
 
-	protected static function render_bank_rows_html( $bank_details ) {
-		$html = '';
+	$columns = array_merge(
+		$columns,
+		array(
+			'<th class="wcdi-right">' . esc_html__( 'Qty', 'rakeshdhiman-invoice-manager-woocommerce' ) . '</th>',
+			'<th class="wcdi-right">' . esc_html__( 'MRP', 'rakeshdhiman-invoice-manager-woocommerce' ) . ' <small>(Incl. Tax)</small></th>',
+			'<th class="wcdi-right">' . esc_html__( 'Rate', 'rakeshdhiman-invoice-manager-woocommerce' ) . ' <small>(Excl. Tax)</small></th>',
+			'<th class="wcdi-right">' . esc_html__( 'Disc.', 'rakeshdhiman-invoice-manager-woocommerce' ) . '</th>',
+			'<th class="wcdi-right">' . esc_html__( 'Tax', 'rakeshdhiman-invoice-manager-woocommerce' ) . '</th>',
+			'<th class="wcdi-right">' . esc_html__( 'Amount', 'rakeshdhiman-invoice-manager-woocommerce' ) . ' <small>(Incl. Tax)</small></th>',
+		)
+	);
 
-		foreach ( (array) $bank_details as $label => $value ) {
-			if ( '' === trim( (string) $value ) ) {
-				continue;
-			}
+	return '<table class="wcdi-products-table"><thead><tr>' . implode( '', $columns ) . '</tr></thead><tbody>' . self::render_products_rows_html( $products, $show_hsn_column ) . '</tbody></table>';
+}
 
-			$html .= sprintf(
-				'<tr><td>%1$s</td><td>%2$s</td></tr>',
-				esc_html( $label ),
-				esc_html( $value )
-			);
-		}
+protected static function render_tax_rows_html( $tax_rows ) {
+	$html = '';
 
-		return $html;
-	}
-
-	protected static function render_bank_table_html( $bank_details ) {
-		$rows = self::render_bank_rows_html( $bank_details );
-
-		if ( '' === $rows ) {
-			return '';
-		}
-
-		return '<table class="wcdi-bank-table"><tbody>' . $rows . '</tbody></table>';
-	}
-
-	protected static function render_logo_html( $invoice ) {
-		if ( ! empty( $invoice['logo_url'] ) ) {
-			return sprintf(
-				'<img class="wcdi-custom-logo" src="%1$s" alt="%2$s">',
-				esc_url( $invoice['logo_url'] ),
-				esc_attr( $invoice['company_name'] ?? '' )
-			);
-		}
-
-		return sprintf(
-			'<div class="wcdi-custom-logo-placeholder">%s</div>',
-			esc_html( $invoice['company_initials'] ?? 'IN' )
+	foreach ( (array) $tax_rows as $tax_row ) {
+		$html .= sprintf(
+			'<tr class="wcdi-tax-row"><td>%1$s</td><td>%2$s</td></tr>',
+			esc_html( $tax_row['label'] ?? '' ),
+			esc_html( $tax_row['amount'] ?? '' )
 		);
 	}
 
-	protected static function render_signature_html( $invoice ) {
-		if ( ! empty( $invoice['signature_url'] ) ) {
-			return sprintf(
-				'<img class="wcdi-custom-signature" src="%1$s" alt="%2$s">',
-				esc_url( $invoice['signature_url'] ),
-				esc_attr__( 'Signature', 'rakeshdhiman-invoice-manager-woocommerce' )
-			);
+	return $html;
+}
+
+protected static function render_bank_rows_html( $bank_details ) {
+	$html = '';
+
+	foreach ( (array) $bank_details as $label => $value ) {
+		if ( '' === trim( (string) $value ) ) {
+			continue;
 		}
 
-		return '<div class="wcdi-custom-signature-line"></div>';
-	}
-
-	protected static function get_billing_lines( WC_Order $order ) {
-		$address = trim(
-			preg_replace(
-				'/\s+/',
-				' ',
-				preg_replace(
-					'/<br\s*\/?>/i',
-					' ',
-					$order->get_formatted_billing_address()
-				)
-			)
+		$html .= sprintf(
+			'<tr><td>%1$s</td><td>%2$s</td></tr>',
+			esc_html( $label ),
+			esc_html( $value )
 		);
-
-		$name = trim( $order->get_formatted_billing_full_name() );
-
-		$address = trim( str_replace( $name, '', $address ) );
-
-		$lines = array_filter( array( $address ) );
-
-		if ( empty( $lines ) ) {
-			$lines[] = __( 'Billing details not available.', 'rakeshdhiman-invoice-manager-woocommerce' );
-		}
-
-		return $lines;
 	}
 
-	protected static function get_tax_rows( WC_Order $order, $currency ) {
-		$rows         = array();
-		$tax_items    = $order->get_items( 'tax' );
+	return $html;
+}
 
-		$tax_item_count = count( $tax_items );
+protected static function render_bank_table_html( $bank_details ) {
+	$rows = self::render_bank_rows_html( $bank_details );
 
-		foreach ( $tax_items as $tax_item ) {
-			$label   = $tax_item->get_label();
-			$amount  = (float) $tax_item->get_tax_total() + (float) $tax_item->get_shipping_tax_total();
-			$percent = self::get_tax_item_percent( $tax_item, $order, $tax_item_count, $amount );
-			if ( $percent && false === stripos( $label, $percent ) ) {
-				$label .= '@' . $percent;
-			}
-
-			$rows[] = array(
-				'label'  => $label ?: __( 'Tax', 'rakeshdhiman-invoice-manager-woocommerce' ),
-				'amount' => self::format_money( $amount, $currency ),
-			);
-		}
-
-		if ( empty( $rows ) && (float) $order->get_total_tax() > 0 ) {
-			$rows[] = array(
-				'label'  => __( 'Tax', 'rakeshdhiman-invoice-manager-woocommerce' ),
-				'amount' => self::format_money( (float) $order->get_total_tax(), $currency ),
-			);
-		}
-
-		return $rows;
-	}
-
-	protected static function get_tax_item_percent( $tax_item, WC_Order $order, $tax_item_count, $tax_amount ) {
-		$percent = '';
-
-		if ( is_object( $tax_item ) && is_callable( array( $tax_item, 'get_rate_percent' ) ) ) {
-			$percent = (string) $tax_item->get_rate_percent();
-		}
-
-		if ( '' === trim( $percent ) && is_object( $tax_item ) && is_callable( array( $tax_item, 'get_meta' ) ) ) {
-			$percent = (string) $tax_item->get_meta( 'rate_percent', true );
-		}
-
-		if ( '' === trim( $percent ) && is_object( $tax_item ) && is_callable( array( $tax_item, 'get_rate_id' ) ) ) {
-			$rate_id = $tax_item->get_rate_id();
-
-			if ( $rate_id ) {
-				$percent = (string) WC_Tax::get_rate_percent( $rate_id );
-			}
-		}
-
-		$percent = trim( $percent );
-
-		if ( '' === $percent ) {
-			return '';
-		}
-
-		$numeric_percent = (float) rtrim( $percent, '%' );
-
-		if ( $numeric_percent <= 0 ) {
-			$rate_id         = is_object( $tax_item ) && is_callable( array( $tax_item, 'get_rate_id' ) ) ? (int) $tax_item->get_rate_id() : 0;
-			$taxable_base    = self::estimate_taxable_base_for_tax_rate( $order, $rate_id, $tax_item_count );
-			$numeric_percent = $taxable_base > 0 ? ( (float) $tax_amount / $taxable_base ) * 100 : 0;
-		}
-
-		if ( $numeric_percent <= 0 ) {
-			return '';
-		}
-
-		return wc_format_decimal( $numeric_percent, 2 ) . '%';
-	}
-
-	protected static function estimate_taxable_base_for_tax_rate( WC_Order $order, $rate_id, $tax_item_count ) {
-		$base = 0.0;
-
-		foreach ( $order->get_items( array( 'line_item', 'shipping' ) ) as $item ) {
-			if ( ! is_callable( array( $item, 'get_taxes' ) ) || ! is_callable( array( $item, 'get_total' ) ) ) {
-				continue;
-			}
-
-			$item_total = (float) $item->get_total();
-			$taxes      = $item->get_taxes();
-			$tax_totals = isset( $taxes['total'] ) && is_array( $taxes['total'] ) ? array_filter( $taxes['total'], 'strlen' ) : array();
-			$item_tax   = array_sum( array_map( 'floatval', $tax_totals ) );
-
-			if ( $item_total <= 0 || $item_tax <= 0 ) {
-				continue;
-			}
-
-			if ( $rate_id > 0 && isset( $tax_totals[ $rate_id ] ) ) {
-				$rate_tax = (float) $tax_totals[ $rate_id ];
-
-				if ( $rate_tax > 0 ) {
-					$base += $item_total * ( $rate_tax / $item_tax );
-				}
-
-				continue;
-			}
-
-			if ( 1 === (int) $tax_item_count ) {
-				$base += $item_total;
-			}
-		}
-
-		return $base;
-	}
-
-	protected static function get_hsn_code( $product ) {
-		if ( ! $product instanceof WC_Product ) {
-			return '-';
-		}
-
-		$meta_keys = array(
-			'_wcdi_hsn_code',
-			'_hsn_code',
-			'hsn_code',
-		);
-
-		foreach ( $meta_keys as $key ) {
-			$value = $product->get_meta( $key, true );
-			if ( ! empty( $value ) ) {
-				return $value;
-			}
-		}
-
+	if ( '' === $rows ) {
 		return '';
 	}
 
-	protected static function fallback_mrp_total( $product, $qty ) {
-		if ( ! $product instanceof WC_Product ) {
-			return 0.0;
-		}
+	return '<table class="wcdi-bank-table"><tbody>' . $rows . '</tbody></table>';
+}
 
-		$regular_price = $product->get_regular_price();
-		$fallback      = '' !== $regular_price ? (float) $regular_price : (float) $product->get_price();
-
-		return $fallback * $qty;
-	}
-
-	protected static function format_money( $amount, $currency ) {
-		return html_entity_decode( wp_strip_all_tags( wc_price( $amount, array( 'currency' => $currency ) ) ), ENT_QUOTES, 'UTF-8' );
-	}
-
-	protected static function format_quantity( $qty, $with_unit = true ) {
-		$formatted = fmod( $qty, 1 ) === 0.0 ? number_format_i18n( $qty, 0 ) : wc_format_decimal( $qty, 2 );
-
-		if ( $with_unit ) {
-			/* translators: %s: formatted quantity number */
-			return sprintf( __( '%s Pcs', 'rakeshdhiman-invoice-manager-woocommerce' ), $formatted );
-		}
-
-		return $formatted;
-	}
-
-	protected static function is_cash_on_delivery_order( WC_Order $order ) {
-		$payment_method = (string) $order->get_payment_method();
-		$payment_title  = trim( strtolower( (string) $order->get_payment_method_title() ) );
-
-		return 'cod' === $payment_method || 'cash on delivery' === $payment_title;
-	}
-
-	protected static function get_received_amount( WC_Order $order, $is_cod ) {
-		$total = (float) $order->get_total();
-
-		if ( $order->is_paid() ) {
-			return $total;
-		}
-
-		return $is_cod ? 0.0 : $total;
-	}
-
-	protected static function get_due_amount( WC_Order $order, $received, $is_cod ) {
-		if ( ! $is_cod || $order->is_paid() ) {
-			return 0.0;
-		}
-
-		return max( 0, (float) $order->get_total() - (float) $received );
-	}
-
-	protected static function normalize_multiline_text( $text ) {
-		$lines = preg_split( "/\r\n|\n|\r/", (string) $text );
-		return array_values( array_filter( array_map( 'trim', $lines ) ) );
-	}
-
-	protected static function filter_empty_details( $details ) {
-		return array_filter(
-			(array) $details,
-			static function ( $value ) {
-				return '' !== trim( (string) $value );
-			}
+protected static function render_logo_html( $invoice ) {
+	if ( ! empty( $invoice['logo_url'] ) ) {
+		return sprintf(
+			'<img class="wcdi-custom-logo" src="%1$s" alt="%2$s">',
+			esc_url( $invoice['logo_url'] ),
+			esc_attr( $invoice['company_name'] ?? '' )
 		);
 	}
 
-	protected static function get_signature_label( $signature_label, $company_name ) {
-		$signature_label = trim( (string) $signature_label );
+	return sprintf(
+		'<div class="wcdi-custom-logo-placeholder">%s</div>',
+		esc_html( $invoice['company_initials'] ?? 'IN' )
+	);
+}
 
-		if ( '' === $signature_label ) {
-			/* translators: %s: Company name */
-			return $company_name ? sprintf( __( 'For %s', 'rakeshdhiman-invoice-manager-woocommerce' ), $company_name ) : __( 'Authorized Signature', 'rakeshdhiman-invoice-manager-woocommerce' );
-		}
+protected static function render_signature_html( $invoice ) {
+	if ( ! empty( $invoice['signature_url'] ) ) {
+		return sprintf(
+			'<img class="wcdi-custom-signature" src="%1$s" alt="%2$s">',
+			esc_url( $invoice['signature_url'] ),
+			esc_attr__( 'Signature', 'rakeshdhiman-invoice-manager-woocommerce' )
+		);
+	}
 
-		return trim(
-			str_replace(
-				'{{company_name}}',
-				$company_name,
-				$signature_label
+	return '<div class="wcdi-custom-signature-line"></div>';
+}
+
+protected static function get_billing_lines( WC_Order $order ) {
+	$address = trim(
+		preg_replace(
+			'/\s+/',
+			' ',
+			preg_replace(
+				'/<br\s*\/?>/i',
+				' ',
+				$order->get_formatted_billing_address()
 			)
+		)
+	);
+
+	$name = trim( $order->get_formatted_billing_full_name() );
+
+	$address = trim( str_replace( $name, '', $address ) );
+
+	$lines = array_filter( array( $address ) );
+
+	if ( empty( $lines ) ) {
+		$lines[] = __( 'Billing details not available.', 'rakeshdhiman-invoice-manager-woocommerce' );
+	}
+
+	return $lines;
+}
+
+protected static function get_tax_rows( WC_Order $order, $currency ) {
+	$rows         = array();
+	$tax_items    = $order->get_items( 'tax' );
+
+	$tax_item_count = count( $tax_items );
+
+	foreach ( $tax_items as $tax_item ) {
+		$label   = $tax_item->get_label();
+		$amount  = (float) $tax_item->get_tax_total() + (float) $tax_item->get_shipping_tax_total();
+		$percent = self::get_tax_item_percent( $tax_item, $order, $tax_item_count, $amount );
+		if ( $percent && false === stripos( $label, $percent ) ) {
+			$label .= '@' . $percent;
+		}
+
+		$rows[] = array(
+			'label'  => $label ?: __( 'Tax', 'rakeshdhiman-invoice-manager-woocommerce' ),
+			'amount' => self::format_money( $amount, $currency ),
 		);
 	}
 
-	protected static function get_initials( $company_name ) {
-		$words    = preg_split( '/\s+/', trim( (string) $company_name ) );
-		$initials = '';
+	if ( empty( $rows ) && (float) $order->get_total_tax() > 0 ) {
+		$rows[] = array(
+			'label'  => __( 'Tax', 'rakeshdhiman-invoice-manager-woocommerce' ),
+			'amount' => self::format_money( (float) $order->get_total_tax(), $currency ),
+		);
+	}
 
-		foreach ( $words as $word ) {
-			$initials .= strtoupper( substr( $word, 0, 1 ) );
-			if ( strlen( $initials ) >= 2 ) {
-				break;
-			}
+	return $rows;
+}
+
+protected static function get_tax_item_percent( $tax_item, WC_Order $order, $tax_item_count, $tax_amount ) {
+	$percent = '';
+
+	if ( is_object( $tax_item ) && is_callable( array( $tax_item, 'get_rate_percent' ) ) ) {
+		$percent = (string) $tax_item->get_rate_percent();
+	}
+
+	if ( '' === trim( $percent ) && is_object( $tax_item ) && is_callable( array( $tax_item, 'get_meta' ) ) ) {
+		$percent = (string) $tax_item->get_meta( 'rate_percent', true );
+	}
+
+	if ( '' === trim( $percent ) && is_object( $tax_item ) && is_callable( array( $tax_item, 'get_rate_id' ) ) ) {
+		$rate_id = $tax_item->get_rate_id();
+
+		if ( $rate_id ) {
+			$percent = (string) WC_Tax::get_rate_percent( $rate_id );
+		}
+	}
+
+	$percent = trim( $percent );
+
+	if ( '' === $percent ) {
+		return '';
+	}
+
+	$numeric_percent = (float) rtrim( $percent, '%' );
+
+	if ( $numeric_percent <= 0 ) {
+		$rate_id         = is_object( $tax_item ) && is_callable( array( $tax_item, 'get_rate_id' ) ) ? (int) $tax_item->get_rate_id() : 0;
+		$taxable_base    = self::estimate_taxable_base_for_tax_rate( $order, $rate_id, $tax_item_count );
+		$numeric_percent = $taxable_base > 0 ? ( (float) $tax_amount / $taxable_base ) * 100 : 0;
+	}
+
+	if ( $numeric_percent <= 0 ) {
+		return '';
+	}
+
+	return wc_format_decimal( $numeric_percent, 2 ) . '%';
+}
+
+protected static function estimate_taxable_base_for_tax_rate( WC_Order $order, $rate_id, $tax_item_count ) {
+	$base = 0.0;
+
+	foreach ( $order->get_items( array( 'line_item', 'shipping' ) ) as $item ) {
+		if ( ! is_callable( array( $item, 'get_taxes' ) ) || ! is_callable( array( $item, 'get_total' ) ) ) {
+			continue;
 		}
 
-		return $initials ?: 'IN';
+		$item_total = (float) $item->get_total();
+		$taxes      = $item->get_taxes();
+		$tax_totals = isset( $taxes['total'] ) && is_array( $taxes['total'] ) ? array_filter( $taxes['total'], 'strlen' ) : array();
+		$item_tax   = array_sum( array_map( 'floatval', $tax_totals ) );
+
+		if ( $item_total <= 0 || $item_tax <= 0 ) {
+			continue;
+		}
+
+		if ( $rate_id > 0 && isset( $tax_totals[ $rate_id ] ) ) {
+			$rate_tax = (float) $tax_totals[ $rate_id ];
+
+			if ( $rate_tax > 0 ) {
+				$base += $item_total * ( $rate_tax / $item_tax );
+			}
+
+			continue;
+		}
+
+		if ( 1 === (int) $tax_item_count ) {
+			$base += $item_total;
+		}
 	}
+
+	return $base;
+}
+
+protected static function get_hsn_code( $product ) {
+	if ( ! $product instanceof WC_Product ) {
+		return '-';
+	}
+
+	$meta_keys = array(
+		'_wcdi_hsn_code',
+		'_hsn_code',
+		'hsn_code',
+	);
+
+	foreach ( $meta_keys as $key ) {
+		$value = $product->get_meta( $key, true );
+		if ( ! empty( $value ) ) {
+			return $value;
+		}
+	}
+
+	return '';
+}
+
+protected static function fallback_mrp_total( $product, $qty ) {
+	if ( ! $product instanceof WC_Product ) {
+		return 0.0;
+	}
+
+	$regular_price = $product->get_regular_price();
+	$fallback      = '' !== $regular_price ? (float) $regular_price : (float) $product->get_price();
+
+	return $fallback * $qty;
+}
+
+protected static function format_money( $amount, $currency ) {
+	return html_entity_decode( wp_strip_all_tags( wc_price( $amount, array( 'currency' => $currency ) ) ), ENT_QUOTES, 'UTF-8' );
+}
+
+protected static function format_quantity( $qty, $with_unit = true ) {
+	$formatted = fmod( $qty, 1 ) === 0.0 ? number_format_i18n( $qty, 0 ) : wc_format_decimal( $qty, 2 );
+
+	if ( $with_unit ) {
+		/* translators: %s: formatted quantity number */
+		return sprintf( __( '%s Pcs', 'rakeshdhiman-invoice-manager-woocommerce' ), $formatted );
+	}
+
+	return $formatted;
+}
+
+protected static function is_cash_on_delivery_order( WC_Order $order ) {
+	$payment_method = (string) $order->get_payment_method();
+	$payment_title  = trim( strtolower( (string) $order->get_payment_method_title() ) );
+
+	return 'cod' === $payment_method || 'cash on delivery' === $payment_title;
+}
+
+protected static function get_received_amount( WC_Order $order, $is_cod ) {
+	$total = (float) $order->get_total();
+
+	if ( $order->is_paid() ) {
+		return $total;
+	}
+
+	return $is_cod ? 0.0 : $total;
+}
+
+protected static function get_due_amount( WC_Order $order, $received, $is_cod ) {
+	if ( ! $is_cod || $order->is_paid() ) {
+		return 0.0;
+	}
+
+	return max( 0, (float) $order->get_total() - (float) $received );
+}
+
+protected static function normalize_multiline_text( $text ) {
+	$lines = preg_split( "/\r\n|\n|\r/", (string) $text );
+	return array_values( array_filter( array_map( 'trim', $lines ) ) );
+}
+
+protected static function filter_empty_details( $details ) {
+	return array_filter(
+		(array) $details,
+		static function ( $value ) {
+			return '' !== trim( (string) $value );
+		}
+	);
+}
+
+protected static function get_signature_label( $signature_label, $company_name ) {
+	$signature_label = trim( (string) $signature_label );
+
+	if ( '' === $signature_label ) {
+		/* translators: %s: Company name */
+		return $company_name ? sprintf( __( 'For %s', 'rakeshdhiman-invoice-manager-woocommerce' ), $company_name ) : __( 'Authorized Signature', 'rakeshdhiman-invoice-manager-woocommerce' );
+	}
+
+	return trim(
+		str_replace(
+			'{{company_name}}',
+			$company_name,
+			$signature_label
+		)
+	);
+}
+
+protected static function get_initials( $company_name ) {
+	$words    = preg_split( '/\s+/', trim( (string) $company_name ) );
+	$initials = '';
+
+	foreach ( $words as $word ) {
+		$initials .= strtoupper( substr( $word, 0, 1 ) );
+		if ( strlen( $initials ) >= 2 ) {
+			break;
+		}
+	}
+
+	return $initials ?: 'IN';
+}
 
 	/**
 	 * Convert a monetary amount into words using the store currency.
@@ -1309,8 +1333,8 @@ class WCDI_Invoice_Manager {
 
 		if ( $minor > 0 && '' !== $minor_name ) {
 			$minor_words = $use_indian
-				? self::number_to_words_indian( $minor )
-				: self::number_to_words_international( $minor );
+			? self::number_to_words_indian( $minor )
+			: self::number_to_words_international( $minor );
 			$words .= ' ' . __( 'and', 'rakeshdhiman-invoice-manager-woocommerce' ) . ' ' . $minor_words . ' ' . $minor_name;
 		}
 
@@ -1584,18 +1608,18 @@ class WCDI_Invoice_Manager {
 		$dompdf_base_styles = '';
 		if ( $is_custom_template ) {
 			$dompdf_base_styles = '
-		/* DOMPDF-friendly base styles for custom templates */
-		* { box-sizing: border-box; }
-		img { max-width: 100%; height: auto; }
-		/* Ensure proper spacing */
-		p, h1, h2, h3, h4, h5, h6 { margin: 0.5em 0; }
-		/* Better table rendering */
-		table { border-collapse: collapse; width: 100%; }
-		td, th { padding: 4px 8px; vertical-align: top; }
-		/* Clearfix for floated elements */
-		.clearfix::after { content: ""; display: table; clear: both; }
-		/* Prevent page breaks inside elements */
-		.no-break { page-break-inside: avoid; }
+			/* DOMPDF-friendly base styles for custom templates */
+			* { box-sizing: border-box; }
+			img { max-width: 100%; height: auto; }
+			/* Ensure proper spacing */
+			p, h1, h2, h3, h4, h5, h6 { margin: 0.5em 0; }
+			/* Better table rendering */
+			table { border-collapse: collapse; width: 100%; }
+			td, th { padding: 4px 8px; vertical-align: top; }
+			/* Clearfix for floated elements */
+			.clearfix::after { content: ""; display: table; clear: both; }
+			/* Prevent page breaks inside elements */
+			.no-break { page-break-inside: avoid; }
 			';
 		}
 
@@ -1619,7 +1643,13 @@ class WCDI_Invoice_Manager {
 		$accent_overrides = '
 		.wcdi-logo-initials{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 		.wcdi-logo-placeholder{background:' . esc_html( $accent_color ? $accent_color : '#5b2c8d' ) . ';}
-		.wcdi-title{color:' . esc_html( $accent_color ? $accent_color : '#5b2c8d' ) . ';}
+		.wcdi-title{
+			color:' . esc_attr(
+				( '#fff' === strtolower( $accent_color ) || '#ffffff' === strtolower( $accent_color ) )
+					? '#000'
+					: $accent_color
+			) . ';
+		}
 		.wcdi-products thead tr{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 		.wcdi-total-payable td{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 		.wcdi-custom-logo-placeholder{background:' . esc_html( $accent_color ) . ';color:#fff;}
@@ -1660,18 +1690,18 @@ class WCDI_Invoice_Manager {
 		$styles_markup = ob_get_clean();
 
 		$html = '<!DOCTYPE html>
-<html ' . get_language_attributes() . '>
-<head>
-	<meta charset="' . esc_attr( get_bloginfo( 'charset' ) ) . '">
-	<base href="' . esc_url( home_url( '/' ) ) . '">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>' . esc_html( $invoice['settings']['invoice_title'] ?? 'Invoice' ) . ' ' . esc_html( $invoice['invoice_number'] ?? '' ) . '</title>
-	' . $styles_markup . '
-</head>
-<body>
-	' . $invoice_body . '
-</body>
-</html>';
+		<html ' . get_language_attributes() . '>
+		<head>
+		<meta charset="' . esc_attr( get_bloginfo( 'charset' ) ) . '">
+		<base href="' . esc_url( home_url( '/' ) ) . '">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>' . esc_html( $invoice['settings']['invoice_title'] ?? 'Invoice' ) . ' ' . esc_html( $invoice['invoice_number'] ?? '' ) . '</title>
+		' . $styles_markup . '
+		</head>
+		<body>
+		' . $invoice_body . '
+		</body>
+		</html>';
 
 		return $html;
 	}
