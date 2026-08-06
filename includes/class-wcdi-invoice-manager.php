@@ -1642,18 +1642,28 @@ protected static function get_initials( $company_name ) {
 		// in a real browser. Direct values work identically in both.
 		$accent_overrides = '
 		.wcdi-logo-initials{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
-		.wcdi-logo-placeholder{background:' . esc_html( $accent_color ? $accent_color : '#5b2c8d' ) . ';}
+		.wcdi-logo-placeholder{
+			background:' . esc_attr(
+				in_array(
+					strtolower( $accent_color ),
+					array( '#fff', '#ffffff' ),
+					true
+				) ? '#000' : $accent_color
+				) . ';
+		}
 		.wcdi-title{
 			color:' . esc_attr(
 				( '#fff' === strtolower( $accent_color ) || '#ffffff' === strtolower( $accent_color ) )
-					? '#000'
-					: $accent_color
-			) . ';
+				? '#000'
+				: $accent_color
+				) . ';
 		}
 		.wcdi-products thead tr{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 		.wcdi-total-payable td{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 		.wcdi-custom-logo-placeholder{background:' . esc_html( $accent_color ) . ';color:#fff;}
+		.wcdi-logo{max-height:' . absint( $invoice['settings']['logo_max_height'] ?? 54 ) . 'px;}
 		';
+
 
 		$preview_css = '
 		body{font-size: 13px;margin:0;color:#111827;font-family:"DejaVu Sans",Arial,sans-serif;background: #fff;}
@@ -1715,7 +1725,7 @@ protected static function get_initials( $company_name ) {
 	 * This is a defense-in-depth pass; values are re-sanitized field-by-field in
 	 * WCDI_Settings::sanitize_preview_settings() afterwards.
 	 *
-	 * @since 2.0.5
+	 * @since 2.0.6
 	 * @param mixed $data Raw, already-unslashed input value.
 	 * @return array|string Sanitized value.
 	 */

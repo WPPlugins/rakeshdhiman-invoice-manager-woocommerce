@@ -112,6 +112,7 @@ class WCDI_Settings {
 			'hsn_label'                 => 'HSN',
 			'logo_url'                  => '',
 			'logo_id'                   => 0,
+			'logo_max_height'           => 54,
 			'signature_url'             => '',
 			'signature_label'           => 'For {{company_name}}',
 			'notes'                     => 'Thank you for your business.',
@@ -197,6 +198,7 @@ class WCDI_Settings {
 				$output['logo_url'] = esc_url_raw( $resolved );
 			}
 		}
+		$output['logo_max_height']     = max( 10, min( 300, absint( $input['logo_max_height'] ?? $current['logo_max_height'] ?? 54 ) ) );
 		$output['signature_url']            = esc_url_raw( $input['signature_url'] ?? $current['signature_url'] );
 		$output['signature_label']          = sanitize_text_field( $input['signature_label'] ?? $current['signature_label'] );
 		$output['notes']                    = sanitize_textarea_field( $input['notes'] ?? $current['notes'] );
@@ -532,6 +534,13 @@ class WCDI_Settings {
 												<input type="hidden" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[logo_id]" id="wcdi_logo_id" class="wcdi-media-id" value="<?php echo esc_attr( $settings['logo_id'] ?? 0 ); ?>">
 												<button type="button" class="button wcdi-media-button" data-target="#wcdi_logo_url" data-id-target="#wcdi_logo_id"><?php esc_html_e( 'Choose Image', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></button>
 											</div>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><label for="wcdi_logo_max_height"><?php esc_html_e( 'Logo Max Height (px)', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
+										<td>
+											<input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[logo_max_height]" id="wcdi_logo_max_height" type="number" min="10" max="300" step="1" class="small-text wcdi-preview-input" value="<?php echo esc_attr( $settings['logo_max_height'] ?? 54 ); ?>">
+											<p class="description"><?php esc_html_e( 'Maximum height the logo is scaled to on the invoice, in pixels. Default is 54.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
 										</td>
 									</tr>
 									<tr>

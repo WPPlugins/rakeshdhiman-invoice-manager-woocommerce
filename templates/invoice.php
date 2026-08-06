@@ -38,29 +38,38 @@ $accent_color       = ! empty( $invoice['accent_color'] ) ? sanitize_hex_color( 
 	// since invoice.css's own selectors no longer read any CSS variable.
 	$accent_overrides = '
 	.wcdi-logo-initials{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
-	.wcdi-logo-placeholder{background:' . esc_html( $accent_color ? $accent_color : '#5b2c8d' ) . ';}
-	.wcdi-title{
-			color:' . esc_attr(
-				( '#fff' === strtolower( $accent_color ) || '#ffffff' === strtolower( $accent_color ) )
-					? '#000'
-					: $accent_color
+	.wcdi-logo-placeholder{
+		background:' . esc_attr(
+			in_array(
+				strtolower( $accent_color ),
+				array( '#fff', '#ffffff' ),
+				true
+			) ? '#000' : $accent_color
 			) . ';
-		}
+	}
+	.wcdi-title{
+		color:' . esc_attr(
+			( '#fff' === strtolower( $accent_color ) || '#ffffff' === strtolower( $accent_color ) )
+			? '#000'
+			: $accent_color
+			) . ';
+	}
 	.wcdi-products thead tr{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 	.wcdi-total-payable td{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 	.wcdi-custom-logo-placeholder{background:' . esc_html( $accent_color ) . ';color:#fff;}
+	.wcdi-logo{max-height:' . absint( $invoice['settings']['logo_max_height'] ?? 54 ) . 'px;}
 	:root {--wcdi-accent: ' . esc_html( $accent_color ) . ';
 	--wcdi-text-color: ' . esc_html( $wcdi_text_color ) . ';
-    }
- 	';
+}
+';
 
 	// Custom CSS is a Pro feature: sanitized on save (class-wcdi-settings.php)
 	// and gated behind the unfiltered_html capability there. Stripped of any
 	// tags again here, at the point of use, as a second, late-escaping layer.
-	$safe_custom_css = $is_custom_template ? wp_strip_all_tags( (string) $custom_css ) : '';
-	wp_add_inline_style( 'wcdi-invoice-viewer', $accent_overrides . $safe_custom_css );
-	wp_print_styles( 'wcdi-invoice-viewer' );
-	?>
+$safe_custom_css = $is_custom_template ? wp_strip_all_tags( (string) $custom_css ) : '';
+wp_add_inline_style( 'wcdi-invoice-viewer', $accent_overrides . $safe_custom_css );
+wp_print_styles( 'wcdi-invoice-viewer' );
+?>
 </head>
 
 <body>
@@ -71,7 +80,7 @@ $accent_color       = ! empty( $invoice['accent_color'] ) ? sanitize_hex_color( 
 
 		if ( $toolbar_order && class_exists( 'WCDI_PDF_Generator' ) ) :
 			$pdf_context = current_user_can( 'manage_woocommerce' ) ? 'admin' : 'customer';
-		?>
+			?>
 			<a class="wcdi-btn wcdi-btn-outline" href="<?php echo esc_url( WCDI_Invoice_Manager::get_invoice_pdf_url( $toolbar_order, $pdf_context ) ); ?>">
 				<?php esc_html_e( 'Download PDF', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
 			</a>

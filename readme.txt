@@ -4,7 +4,7 @@ Tags: pdf invoice, invoice, woocommerce pdf invoice, packing slip, gst invoice
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.0.5
+Stable tag: 2.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -326,6 +326,10 @@ No. Invoices are generated only when they are viewed or downloaded, helping keep
 Please use the WordPress.org support forum for this plugin.
 
 == Changelog ==
+
+= 2.0.6 =
+* Added a Logo Max Height (px) setting so the logo's maximum display height on invoices can be configured instead of a fixed 54px.
+* Fixed accent color rendering when using white (#fff / #ffffff) in invoices.
 
 = 2.0.5 =
 * Fixed live invoice preview iframe sandbox restrictions blocking stylesheet and logo image loading in certain environments.

@@ -61,14 +61,16 @@ body {
   margin-bottom: 14px;
 }
 
-.wcdi-logo,
-.wcdi-logo-placeholder {
+.wcdi-logo{
   width: auto;
   max-height: 54px;
   object-fit: contain;
 }
 
 .wcdi-logo-placeholder {
+  width: auto;
+  max-height: 54px;
+  object-fit: contain;
   display: inline-block;
   line-height: 54px;
   text-align: center;
