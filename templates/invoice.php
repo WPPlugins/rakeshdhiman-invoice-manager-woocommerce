@@ -57,7 +57,7 @@ $accent_color       = ! empty( $invoice['accent_color'] ) ? sanitize_hex_color( 
 	.wcdi-products thead tr{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 	.wcdi-total-payable td{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 	.wcdi-custom-logo-placeholder{background:' . esc_html( $accent_color ) . ';color:#fff;}
-	.wcdi-logo{max-height:' . absint( $invoice['settings']['logo_max_height'] ?? 54 ) . 'px;}
+	.wcdi-logo, .wcdi-custom-logo{max-height:' . absint( $invoice['settings']['logo_max_height'] ?? 54 ) . 'px !important;}
 	:root {--wcdi-accent: ' . esc_html( $accent_color ) . ';
 	--wcdi-text-color: ' . esc_html( $wcdi_text_color ) . ';
 }

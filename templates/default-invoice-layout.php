@@ -4,6 +4,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="wcdi-page">
+	<?php
+	if ( method_exists( 'WCDI_Invoice_Manager', 'wcdi_render_logo_watermark' ) ) {
+		WCDI_Invoice_Manager::wcdi_render_logo_watermark( $invoice );
+	}
+	?>
+	<?php // --- End new functionality. --- ?>
 	<table style="width: 100%; border-collapse: collapse;">
 		<tbody>
 			<tr>

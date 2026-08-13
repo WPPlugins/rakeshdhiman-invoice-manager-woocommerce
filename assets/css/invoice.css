@@ -38,7 +38,19 @@ body {
   margin: 20px auto 30px;
   padding: 36px 40px 32px;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.13);
+  position: relative;
+  /* New functionality: anchor for .wcdi-watermark below. */
 }
+
+/* --- New functionality: logo watermark. --- */
+.wcdi-watermark-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* --- End new functionality. --- */
 
 .wcdi-header {
   display: table;
@@ -61,7 +73,7 @@ body {
   margin-bottom: 14px;
 }
 
-.wcdi-logo{
+.wcdi-logo {
   width: auto;
   max-height: 54px;
   object-fit: contain;

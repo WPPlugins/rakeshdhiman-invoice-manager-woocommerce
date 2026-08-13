@@ -113,6 +113,10 @@ class WCDI_Settings {
 			'logo_url'                  => '',
 			'logo_id'                   => 0,
 			'logo_max_height'           => 54,
+			// --- New functionality: logo watermark defaults. ---
+			'logo_watermark_enabled'    => 'no',
+			'logo_watermark_opacity'    => 8,
+			// --- End new functionality. ---
 			'signature_url'             => '',
 			'signature_label'           => 'For {{company_name}}',
 			'notes'                     => 'Thank you for your business.',
@@ -199,6 +203,10 @@ class WCDI_Settings {
 			}
 		}
 		$output['logo_max_height']     = max( 10, min( 300, absint( $input['logo_max_height'] ?? $current['logo_max_height'] ?? 54 ) ) );
+		// --- New functionality: logo watermark sanitization. ---
+		$output['logo_watermark_enabled'] = isset( $input['logo_watermark_enabled'] ) && 'yes' === wp_unslash( $input['logo_watermark_enabled'] ) ? 'yes' : 'no';
+		$output['logo_watermark_opacity'] = max( 1, min( 50, absint( $input['logo_watermark_opacity'] ?? $current['logo_watermark_opacity'] ?? 8 ) ) );
+		// --- End new functionality. ---
 		$output['signature_url']            = esc_url_raw( $input['signature_url'] ?? $current['signature_url'] );
 		$output['signature_label']          = sanitize_text_field( $input['signature_label'] ?? $current['signature_label'] );
 		$output['notes']                    = sanitize_textarea_field( $input['notes'] ?? $current['notes'] );
@@ -539,10 +547,29 @@ class WCDI_Settings {
 									<tr>
 										<th scope="row"><label for="wcdi_logo_max_height"><?php esc_html_e( 'Logo Max Height (px)', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
 										<td>
-											<input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[logo_max_height]" id="wcdi_logo_max_height" type="number" min="10" max="300" step="1" class="small-text wcdi-preview-input" value="<?php echo esc_attr( $settings['logo_max_height'] ?? 54 ); ?>">
+											<input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[logo_max_height]" id="wcdi_logo_max_height" type="number" min="54" max="300" step="1" class="small-text wcdi-preview-input" value="<?php echo esc_attr( $settings['logo_max_height'] ?? 54 ); ?>">
 											<p class="description"><?php esc_html_e( 'Maximum height the logo is scaled to on the invoice, in pixels. Default is 54.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
 										</td>
 									</tr>
+									<?php // --- New functionality: logo watermark fields. --- ?>
+									<tr>
+										<th scope="row"><label for="wcdi_logo_watermark_enabled"><?php esc_html_e( 'Logo Watermark', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
+										<td>
+											<label class="wcdi-toggle-label" for="wcdi_logo_watermark_enabled">
+												<input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[logo_watermark_enabled]" id="wcdi_logo_watermark_enabled" type="checkbox" class="wcdi-preview-input" value="yes" <?php checked( $settings['logo_watermark_enabled'] ?? 'no', 'yes' ); ?>>
+												<?php esc_html_e( 'Show the logo as a faded watermark behind the invoice content.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+											</label>
+											<p class="description"><?php esc_html_e( 'Reuses the logo uploaded above. Has no effect if no logo is set.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><label for="wcdi_logo_watermark_opacity"><?php esc_html_e( 'Watermark Opacity (%)', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
+										<td>
+											<input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[logo_watermark_opacity]" id="wcdi_logo_watermark_opacity" type="number" min="1" max="50" step="1" class="small-text wcdi-preview-input" value="<?php echo esc_attr( $settings['logo_watermark_opacity'] ?? 8 ); ?>">
+											<p class="description"><?php esc_html_e( 'How faint the watermark appears. Lower is fainter. Default is 8.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
+										</td>
+									</tr>
+									<?php // --- End new functionality. --- ?>
 									<tr>
 										<th scope="row"><label for="wcdi_signature_url"><?php esc_html_e( 'Signature URL', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
 										<td>

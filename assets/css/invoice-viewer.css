@@ -57,12 +57,12 @@ body {
 	border: 0;
 	border-radius: 999px;
 	padding: 10px 16px;
-	background: if(
-		style(--wcdi-accent: #fff): #000;
-		style(--wcdi-accent: #ffffff): #000;
-		else:var(--wcdi-accent);
-	);
-	color: #fff; /* Fallback */
+	background: if(style(--wcdi-accent: #fff): #000;
+			style(--wcdi-accent: #ffffff): #000;
+			else:var(--wcdi-accent);
+		);
+	color: #fff;
+	/* Fallback */
 	font-weight: 600;
 	cursor: pointer;
 	text-decoration: none;
@@ -72,16 +72,14 @@ body {
 
 .wcdi-btn-outline {
 	background: transparent;
-	color: if(
-		style(--wcdi-accent: #fff): #000;
-		style(--wcdi-accent: #ffffff): #000;
-		else:var(--wcdi-accent);
-	);
-	border: 2px solid if(
-		style(--wcdi-accent: #fff): #000;
-		style(--wcdi-accent: #ffffff): #000;
-		else:var(--wcdi-accent);
-	);
+	color: if(style(--wcdi-accent: #fff): #000;
+			style(--wcdi-accent: #ffffff): #000;
+			else:var(--wcdi-accent);
+		);
+	border: 2px solid if(style(--wcdi-accent: #fff): #000;
+			style(--wcdi-accent: #ffffff): #000;
+			else:var(--wcdi-accent);
+		);
 }
 
 .wcdi-custom-page {
@@ -92,12 +90,21 @@ body {
 	margin: 20px auto 30px;
 	padding: 36px 40px 32px;
 	box-shadow: 0 2px 16px rgba(0, 0, 0, 0.13);
+	position: relative;
+}
+
+/* --- New functionality: logo watermark. --- */
+.wcdi-watermark-wrap {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
 }
 
 .wcdi-custom-logo {
-	max-width: 220px;
-	height: auto;
-	display: block;
+	width: auto;
+	max-height: 54px;
+	object-fit: contain;
 }
 
 .wcdi-custom-logo-placeholder {

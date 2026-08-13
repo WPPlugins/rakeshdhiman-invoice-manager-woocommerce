@@ -4,7 +4,7 @@ Tags: pdf invoice, invoice, woocommerce pdf invoice, packing slip, gst invoice
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.0.6
+Stable tag: 2.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,7 +70,8 @@ access, guest invoice links, WooCommerce HPOS support, and a live invoice previe
 = Company Branding =
 
 * Display your company name, address, phone, and email on every invoice.
-* Add a professional logo using the WordPress media library.
+* Add a professional logo using the WordPress media library, with a configurable maximum display height.
+* Optionally show your logo as a faded watermark behind the invoice content, with adjustable opacity.
 * Add an optional signature image.
 * Customize the signature label.
 * Use `{{company_name}}` inside the signature label.
@@ -213,7 +214,7 @@ Upgrade to Pro if you need advanced automation, custom layouts, Packing Slip too
 == Screenshots ==
 
 1. Invoice Settings page with branding options and company information.
-2. Branding settings for invoice title, accent color, logo, and signature.
+2. Branding settings for invoice title, accent color, logo, logo max height, watermark and signature.
 3. Company details including business information and Tax ID configuration.
 4. Product table settings with optional HSN column and bank account details.
 5. Notes & Terms section with automatic invoice numbering.
@@ -241,6 +242,10 @@ Yes. Guest invoice access is supported when the invoice URL includes a valid Woo
 = Can I customize my invoice branding? =
 
 Yes. You can customize the invoice title, company details, logo, signature image, signature label, and accent color from WooCommerce > Invoice Settings.
+
+= Can I show my logo as a background watermark? =
+
+Yes. Enable the Logo Watermark option in WooCommerce > Invoice Settings and set the opacity you want. It reuses the logo you've already uploaded, so no separate image is needed.
 
 = Does the free plugin attach invoice PDFs to WooCommerce emails? =
 
@@ -326,6 +331,10 @@ No. Invoices are generated only when they are viewed or downloaded, helping keep
 Please use the WordPress.org support forum for this plugin.
 
 == Changelog ==
+
+= 2.0.7 =
+* Added an optional logo watermark - reuses your uploaded logo as a faded background image on invoices, with adjustable opacity.
+* Fixed a duplicate watermark render that could occur when using a custom invoice template.
 
 = 2.0.6 =
 * Added a Logo Max Height (px) setting so the logo's maximum display height on invoices can be configured instead of a fixed 54px.
@@ -421,6 +430,9 @@ Please use the WordPress.org support forum for this plugin.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.0.7 =
+Adds an optional logo watermark and fixes a duplicate-render issue affecting custom invoice templates. Recommended update.
 
 = 2.0.5 =
 Fixes live invoice preview loading for stylesheets and logo images in certain environments.

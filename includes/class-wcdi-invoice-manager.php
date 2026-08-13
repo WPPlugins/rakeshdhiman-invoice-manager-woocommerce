@@ -12,12 +12,15 @@ class WCDI_Invoice_Manager {
 		add_action( 'admin_post_wcdi_invoice_pdf', array( __CLASS__, 'download_invoice_pdf' ) );
 		add_filter( 'woocommerce_my_account_my_orders_actions', array( __CLASS__, 'add_my_account_action' ), 10, 2 );
 		add_filter( 'woocommerce_admin_order_actions', array( __CLASS__, 'add_admin_order_action' ), 10, 2 );
-		// add_action( 'woocommerce_admin_order_data_after_order_details', array( __CLASS__, 'render_admin_button' ) );
-
+		
 		add_action( 'add_meta_boxes', function() {
+			// Determine the correct screen ID (HPOS or legacy)
+			$screen = class_exists( '\Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController' )
+				&& wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController::class )->custom_orders_table_usage_is_enabled()
+					? wc_get_page_screen_id( 'shop-order' )
+					: 'shop_order';
 
-			$screen = wc_get_page_screen_id( 'shop-order' );
-
+			// Remove any previously registered box (in case of conflicts)
 			remove_meta_box( 'wcdi_invoice_box', $screen, 'side' );
 
 			add_meta_box(
@@ -28,7 +31,6 @@ class WCDI_Invoice_Manager {
 				'side',
 				'high'
 			);
-
 		}, 100 );
 
 		add_action( 'woocommerce_product_options_inventory_product_data', array( __CLASS__, 'render_hsn_field' ) );
@@ -101,6 +103,41 @@ class WCDI_Invoice_Manager {
 
 		$order->save();
 	}
+
+	/**
+	 * Render invoice logo watermark.
+	 *
+	 * @param array $invoice Invoice data.
+	 * @return void
+	 */
+	public static function wcdi_render_logo_watermark( $invoice ) {
+
+		$enabled = ( $invoice['settings']['logo_watermark_enabled'] ?? 'no' ) === 'yes';
+			$logo    = $invoice['logo_url'] ?? '';
+
+			if ( ! $enabled || empty( $logo ) ) {
+				return;
+			}
+
+			$opacity = max(
+				1,
+				min(
+					50,
+					absint( $invoice['settings']['logo_watermark_opacity'] ?? 8 )
+				)
+			) / 100;
+			?>
+
+			<div class="wcdi-watermark-wrap">
+				<img
+					class="wcdi-watermark"
+					src="<?php echo esc_url( $logo ); ?>"
+					alt=""
+					style="opacity: <?php echo esc_attr( $opacity ); ?>; width: 100%;">
+			</div>
+
+			<?php
+   } 
 
 	/**
 	 * Atomically assign (or return the existing) invoice number for an order.
@@ -245,7 +282,13 @@ class WCDI_Invoice_Manager {
 		return $actions;
 	}
 
-	public static function render_admin_button( $order ) {
+
+	public static function render_admin_button( $post_or_order_object ) {
+		// Convert to WC_Order no matter what is passed
+		$order = ( $post_or_order_object instanceof WP_Post )
+			? wc_get_order( $post_or_order_object->ID )
+			: $post_or_order_object;
+
 		if ( ! $order instanceof WC_Order ) {
 			return;
 		}
@@ -256,12 +299,11 @@ class WCDI_Invoice_Manager {
 			esc_html__( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' )
 		);
 
-        /**
-	     * Allow Pro version to add more buttons.
-	     */
-        do_action( 'wcdi_admin_order_buttons', $order );
-
-    }
+		/**
+		 * Allow Pro version to add more buttons.
+		 */
+		do_action( 'wcdi_admin_order_buttons', $order );
+	}
 
     public static function render_hsn_field() {
     	echo '<div class="options_group">';
@@ -333,16 +375,37 @@ class WCDI_Invoice_Manager {
 		return (string) apply_filters( 'wcdi_custom_template_css', '', $settings );
 	}
 
+	// public static function render_custom_template( $invoice ) {
+	// 	/**
+	// 	 * Pro hooks this to return its own rendered custom-template HTML,
+	// 	 * built from its own stored template using get_template_replacements()
+	// 	 * below (public, so Pro can reuse the same placeholder map).
+	// 	 *
+	// 	 * @param string $html    Empty string by default.
+	// 	 * @param array  $invoice Invoice data array.
+	// 	 */
+	// 	return (string) apply_filters( 'wcdi_render_custom_template', '', $invoice );
+	// }
+
 	public static function render_custom_template( $invoice ) {
-		/**
-		 * Pro hooks this to return its own rendered custom-template HTML,
-		 * built from its own stored template using get_template_replacements()
-		 * below (public, so Pro can reuse the same placeholder map).
-		 *
-		 * @param string $html    Empty string by default.
-		 * @param array  $invoice Invoice data array.
-		 */
-		return (string) apply_filters( 'wcdi_render_custom_template', '', $invoice );
+
+		ob_start();
+		?>
+		<div class="wcdi-custom-template-wrapper">
+			<?php
+			if ( method_exists( __CLASS__, 'wcdi_render_logo_watermark' ) ) {
+				self::wcdi_render_logo_watermark( $invoice );
+			}
+
+			echo wp_kses(
+				(string) apply_filters( 'wcdi_render_custom_template', '', $invoice ),
+				WCDI_Settings::get_allowed_template_html()
+			);
+			?>
+		</div>
+		<?php
+
+		return ob_get_clean();
 	}
 
 	public static function render_invoice() {
@@ -1661,7 +1724,7 @@ protected static function get_initials( $company_name ) {
 		.wcdi-products thead tr{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 		.wcdi-total-payable td{background:' . esc_html( $accent_color ) . ';color:' . esc_html( $wcdi_text_color ) . ';}
 		.wcdi-custom-logo-placeholder{background:' . esc_html( $accent_color ) . ';color:#fff;}
-		.wcdi-logo{max-height:' . absint( $invoice['settings']['logo_max_height'] ?? 54 ) . 'px;}
+		.wcdi-logo, .wcdi-custom-logo{max-height:' . absint( $invoice['settings']['logo_max_height'] ?? 54 ) . 'px !important;}
 		';
 
 
@@ -1673,13 +1736,16 @@ protected static function get_initials( $company_name ) {
 		.wcdi-products-table .wcdi-right {text-align: right;}
 		.wcdi-products-table .wcdi-left{text-align: left;}
 		.main-wrapper {background: #fff !important;}
-		.wcdi-custom-logo{max-width:220px;height:auto;display:block;}
+		.wcdi-custom-logo{width:auto;object-fit: contain;}
 		.wcdi-custom-logo-placeholder{display:inline-block;text-align:center;line-height:72px;width:72px;height:72px;border-radius:50%;font-size:24px;font-weight:700;}
 		.wcdi-custom-signature{max-width:220px;height:auto;display:block;}
 		.wcdi-custom-signature-line{width:180px;border-top:1px solid #111827;height:24px;}
 		.wcdi-products-table th,.wcdi-products-table td,.wcdi-bank-table td{border:1px solid #d1d5db;padding:8px;vertical-align:top;}
 		.wcdi-page{margin: 24px auto 0; max-width: 900px; padding: 36px 40px 32px;}
 		.wcdi-custom-page{width:100%;max-width:900px;min-height:1123px;background:#fff;margin:20px auto 30px;padding:36px 40px 32px;}
+		.wcdi-custom-template-wrapper {position: relative;}
+		.wcdi-custom-template-wrapper .wcdi-watermark-wrap {position: absolute;top: 50%;left: 50%;transform: translate(-50%, -50%);}
+
 		@media print{
 			body{background:#fff;}
 			.wcdi-toolbar{display:none;}
@@ -1725,7 +1791,7 @@ protected static function get_initials( $company_name ) {
 	 * This is a defense-in-depth pass; values are re-sanitized field-by-field in
 	 * WCDI_Settings::sanitize_preview_settings() afterwards.
 	 *
-	 * @since 2.0.6
+	 * @since 2.0.7
 	 * @param mixed $data Raw, already-unslashed input value.
 	 * @return array|string Sanitized value.
 	 */
