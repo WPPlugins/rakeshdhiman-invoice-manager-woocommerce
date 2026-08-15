@@ -13,3 +13,12 @@
 	font-family: Dashicons;
 	content: "\f480";
 }
+
+/* Open Invoice column on orders list */
+.column-wcdi_invoice {
+	width: 110px;
+	text-align: left;
+}
+.wcdi-orders-list-invoice {
+	white-space: nowrap;
+}

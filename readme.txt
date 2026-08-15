@@ -4,7 +4,7 @@ Tags: pdf invoice, invoice, woocommerce pdf invoice, packing slip, gst invoice
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.0.7
+Stable tag: 2.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -213,13 +213,14 @@ Upgrade to Pro if you need advanced automation, custom layouts, Packing Slip too
 
 == Screenshots ==
 
-1. Invoice Settings page with branding options and company information.
-2. Branding settings for invoice title, accent color, logo, logo max height, watermark and signature.
-3. Company details including business information and Tax ID configuration.
-4. Product table settings with optional HSN column and bank account details.
-5. Notes & Terms section with automatic invoice numbering.
-6. Invoice numbering and plugin data management settings.
-7. Live invoice preview that updates as you customize invoice settings.
+1. Professional invoice PDF generated from WooCommerce orders.
+2. Invoice Settings page with branding options and company information.
+3. Branding settings for invoice title, accent color, logo, logo max height, watermark and signature.
+4. Company details including business information and Tax ID configuration.
+5. Product table settings with optional HSN column and bank account details.
+6. Notes & Terms section with automatic invoice numbering.
+7. Invoice numbering and plugin data management settings.
+8. Live invoice preview that updates as you customize invoice settings.
 
 == Frequently Asked Questions ==
 
@@ -331,6 +332,10 @@ No. Invoices are generated only when they are viewed or downloaded, helping keep
 Please use the WordPress.org support forum for this plugin.
 
 == Changelog ==
+
+= 2.0.8 =
+* Fixed invoice button display on HPOS order edit screen
+* Improved compatibility with WordPress Playground
 
 = 2.0.7 =
 * Added an optional logo watermark - reuses your uploaded logo as a faded background image on invoices, with adjustable opacity.

@@ -12,13 +12,19 @@ class WCDI_Invoice_Manager {
 		add_action( 'admin_post_wcdi_invoice_pdf', array( __CLASS__, 'download_invoice_pdf' ) );
 		add_filter( 'woocommerce_my_account_my_orders_actions', array( __CLASS__, 'add_my_account_action' ), 10, 2 );
 		add_filter( 'woocommerce_admin_order_actions', array( __CLASS__, 'add_admin_order_action' ), 10, 2 );
+
+		// Orders list: Open Invoice column after Status (legacy + HPOS).
+		add_filter( 'manage_edit-shop_order_columns', array( __CLASS__, 'add_orders_list_invoice_column' ), 20 );
+		add_action( 'manage_shop_order_posts_custom_column', array( __CLASS__, 'render_orders_list_invoice_column' ), 20, 2 );
+		add_filter( 'manage_woocommerce_page_wc-orders_columns', array( __CLASS__, 'add_orders_list_invoice_column' ), 20 );
+		add_action( 'manage_woocommerce_page_wc-orders_custom_column', array( __CLASS__, 'render_orders_list_invoice_column' ), 20, 2 );
 		
 		add_action( 'add_meta_boxes', function() {
 			// Determine the correct screen ID (HPOS or legacy)
 			$screen = class_exists( '\Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController' )
-				&& wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController::class )->custom_orders_table_usage_is_enabled()
-					? wc_get_page_screen_id( 'shop-order' )
-					: 'shop_order';
+			&& wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController::class )->custom_orders_table_usage_is_enabled()
+			? wc_get_page_screen_id( 'shop-order' )
+			: 'shop_order';
 
 			// Remove any previously registered box (in case of conflicts)
 			remove_meta_box( 'wcdi_invoice_box', $screen, 'side' );
@@ -113,31 +119,31 @@ class WCDI_Invoice_Manager {
 	public static function wcdi_render_logo_watermark( $invoice ) {
 
 		$enabled = ( $invoice['settings']['logo_watermark_enabled'] ?? 'no' ) === 'yes';
-			$logo    = $invoice['logo_url'] ?? '';
+		$logo    = $invoice['logo_url'] ?? '';
 
-			if ( ! $enabled || empty( $logo ) ) {
-				return;
-			}
+		if ( ! $enabled || empty( $logo ) ) {
+			return;
+		}
 
-			$opacity = max(
-				1,
-				min(
-					50,
-					absint( $invoice['settings']['logo_watermark_opacity'] ?? 8 )
-				)
-			) / 100;
-			?>
+		$opacity = max(
+			1,
+			min(
+				50,
+				absint( $invoice['settings']['logo_watermark_opacity'] ?? 8 )
+			)
+		) / 100;
+		?>
 
-			<div class="wcdi-watermark-wrap">
-				<img
-					class="wcdi-watermark"
-					src="<?php echo esc_url( $logo ); ?>"
-					alt=""
-					style="opacity: <?php echo esc_attr( $opacity ); ?>; width: 100%;">
-			</div>
+		<div class="wcdi-watermark-wrap">
+			<img
+			class="wcdi-watermark"
+			src="<?php echo esc_url( $logo ); ?>"
+			alt=""
+			style="opacity: <?php echo esc_attr( $opacity ); ?>; width: 100%;">
+		</div>
 
-			<?php
-   } 
+		<?php
+	} 
 
 	/**
 	 * Atomically assign (or return the existing) invoice number for an order.
@@ -282,22 +288,69 @@ class WCDI_Invoice_Manager {
 		return $actions;
 	}
 
+    /**
+     * Insert an Open Invoice column after Status on the orders list table.
+     *
+     * @param array $columns Existing columns.
+     * @return array
+     */
+    public static function add_orders_list_invoice_column( $columns ) {
+    	$new = array();
 
-	public static function render_admin_button( $post_or_order_object ) {
+    	foreach ( (array) $columns as $key => $label ) {
+    		$new[ $key ] = $label;
+    		if ( 'order_status' === $key ) {
+    			$new['wcdi_invoice'] = __( 'Invoice', 'rakeshdhiman-invoice-manager-woocommerce' );
+    		}
+    	}
+
+    	// Fallback if Status column key differs.
+    	if ( ! isset( $new['wcdi_invoice'] ) ) {
+    		$new['wcdi_invoice'] = __( 'Invoice', 'rakeshdhiman-invoice-manager-woocommerce' );
+    	}
+
+    	return $new;
+    }
+
+    /**
+     * Render Open Invoice button in the orders list Invoice column.
+     *
+     * @param string $column Column key.
+     * @param int|WC_Order $order_id Order ID (legacy) or order object (HPOS).
+     */
+    public static function render_orders_list_invoice_column( $column, $order_id ) {
+    	if ( 'wcdi_invoice' !== $column ) {
+    		return;
+    	}
+
+    	$order = $order_id instanceof WC_Order ? $order_id : wc_get_order( $order_id );
+    	if ( ! $order instanceof WC_Order ) {
+    		return;
+    	}
+
+    	printf(
+    		'<a class="button button-small wcdi-orders-list-invoice" href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+    		esc_url( self::get_invoice_url( $order, 'admin' ) ),
+    		esc_html__( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' )
+    	);
+    }
+
+
+    public static function render_admin_button( $post_or_order_object ) {
 		// Convert to WC_Order no matter what is passed
-		$order = ( $post_or_order_object instanceof WP_Post )
-			? wc_get_order( $post_or_order_object->ID )
-			: $post_or_order_object;
+    	$order = ( $post_or_order_object instanceof WP_Post )
+    	? wc_get_order( $post_or_order_object->ID )
+    	: $post_or_order_object;
 
-		if ( ! $order instanceof WC_Order ) {
-			return;
-		}
+    	if ( ! $order instanceof WC_Order ) {
+    		return;
+    	}
 
-		printf(
-			'<p><a class="button button-secondary" href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a></p>',
-			esc_url( self::get_invoice_url( $order, 'admin' ) ),
-			esc_html__( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' )
-		);
+    	printf(
+    		'<p><a class="button button-secondary" href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a></p>',
+    		esc_url( self::get_invoice_url( $order, 'admin' ) ),
+    		esc_html__( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' )
+    	);
 
 		/**
 		 * Allow Pro version to add more buttons.
@@ -305,53 +358,53 @@ class WCDI_Invoice_Manager {
 		do_action( 'wcdi_admin_order_buttons', $order );
 	}
 
-    public static function render_hsn_field() {
-    	echo '<div class="options_group">';
-    	woocommerce_wp_text_input(
-    		array(
-    			'id'          => '_wcdi_hsn_code',
-    			'label'       => __( 'HSN Code', 'rakeshdhiman-invoice-manager-woocommerce' ),
-    			'description' => __( 'Used on the invoice product table.', 'rakeshdhiman-invoice-manager-woocommerce' ),
-    			'desc_tip'    => true,
-    		)
-    	);
-    	echo '</div>';
-    }
+	public static function render_hsn_field() {
+		echo '<div class="options_group">';
+		woocommerce_wp_text_input(
+			array(
+				'id'          => '_wcdi_hsn_code',
+				'label'       => __( 'HSN Code', 'rakeshdhiman-invoice-manager-woocommerce' ),
+				'description' => __( 'Used on the invoice product table.', 'rakeshdhiman-invoice-manager-woocommerce' ),
+				'desc_tip'    => true,
+			)
+		);
+		echo '</div>';
+	}
 
-    public static function save_hsn_field( $product_id ) {
-    	$nonce = isset( $_POST['woocommerce_meta_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['woocommerce_meta_nonce'] ) ) : '';
+	public static function save_hsn_field( $product_id ) {
+		$nonce = isset( $_POST['woocommerce_meta_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['woocommerce_meta_nonce'] ) ) : '';
 
-    	if (
-    		! current_user_can( 'edit_post', $product_id )
-    		|| ! $nonce
-    		|| ! wp_verify_nonce( $nonce, 'woocommerce_save_data' )
-    		|| wp_is_post_revision( $product_id )
-    	) {
-    		return;
-    	}
+		if (
+			! current_user_can( 'edit_post', $product_id )
+			|| ! $nonce
+			|| ! wp_verify_nonce( $nonce, 'woocommerce_save_data' )
+			|| wp_is_post_revision( $product_id )
+		) {
+			return;
+		}
 
-    	if ( isset( $_POST['_wcdi_hsn_code'] ) ) {
-    		update_post_meta( $product_id, '_wcdi_hsn_code', sanitize_text_field( wp_unslash( $_POST['_wcdi_hsn_code'] ) ) );
-    	}
-    }
+		if ( isset( $_POST['_wcdi_hsn_code'] ) ) {
+			update_post_meta( $product_id, '_wcdi_hsn_code', sanitize_text_field( wp_unslash( $_POST['_wcdi_hsn_code'] ) ) );
+		}
+	}
 
-    public static function get_invoice_url( WC_Order $order, $context = 'customer' ) {
-    	$args = array(
-    		'action'   => 'wcdi_invoice',
-    		'order_id' => $order->get_id(),
-    	);
+	public static function get_invoice_url( WC_Order $order, $context = 'customer' ) {
+		$args = array(
+			'action'   => 'wcdi_invoice',
+			'order_id' => $order->get_id(),
+		);
 
-    	if ( 'admin' === $context ) {
-    		$args['_wpnonce'] = wp_create_nonce( 'wcdi_invoice_' . $order->get_id() );
-    	} else {
-    		$args['key'] = $order->get_order_key();
-    	}
+		if ( 'admin' === $context ) {
+			$args['_wpnonce'] = wp_create_nonce( 'wcdi_invoice_' . $order->get_id() );
+		} else {
+			$args['key'] = $order->get_order_key();
+		}
 
-    	return add_query_arg( $args, admin_url( 'admin-post.php' ) );
-    }
+		return add_query_arg( $args, admin_url( 'admin-post.php' ) );
+	}
 
-    public static function is_custom_template_enabled( $settings = null ) {
-    	$settings = is_array( $settings ) ? $settings : WCDI_Settings::get_settings();
+	public static function is_custom_template_enabled( $settings = null ) {
+		$settings = is_array( $settings ) ? $settings : WCDI_Settings::get_settings();
 
 		/**
 		 * Custom HTML/CSS invoice templates are a Pro-only feature. Their
@@ -1052,7 +1105,7 @@ protected static function render_tax_rows_html( $tax_rows ) {
 
 	foreach ( (array) $tax_rows as $tax_row ) {
 		$html .= sprintf(
-			'<tr class="wcdi-tax-row"><td>%1$s</td><td>%2$s</td></tr>',
+			'<tr class="wcdi-tax-row"><td>%1$s</td><td align="right">%2$s</td></tr>',
 			esc_html( $tax_row['label'] ?? '' ),
 			esc_html( $tax_row['amount'] ?? '' )
 		);
@@ -1739,7 +1792,7 @@ protected static function get_initials( $company_name ) {
 		.wcdi-custom-logo{width:auto;object-fit: contain;}
 		.wcdi-custom-logo-placeholder{display:inline-block;text-align:center;line-height:72px;width:72px;height:72px;border-radius:50%;font-size:24px;font-weight:700;}
 		.wcdi-custom-signature{max-width:220px;height:auto;display:block;}
-		.wcdi-custom-signature-line{width:180px;border-top:1px solid #111827;height:24px;}
+		.wcdi-custom-signature-line{width:180px;border-top:1px solid #111827;height:10px;margin-top: 30px;}
 		.wcdi-products-table th,.wcdi-products-table td,.wcdi-bank-table td{border:1px solid #d1d5db;padding:8px;vertical-align:top;}
 		.wcdi-page{margin: 24px auto 0; max-width: 900px; padding: 36px 40px 32px;}
 		.wcdi-custom-page{width:100%;max-width:900px;min-height:1123px;background:#fff;margin:20px auto 30px;padding:36px 40px 32px;}
@@ -1791,7 +1844,7 @@ protected static function get_initials( $company_name ) {
 	 * This is a defense-in-depth pass; values are re-sanitized field-by-field in
 	 * WCDI_Settings::sanitize_preview_settings() afterwards.
 	 *
-	 * @since 2.0.7
+	 * @since 2.0.8
 	 * @param mixed $data Raw, already-unslashed input value.
 	 * @return array|string Sanitized value.
 	 */
