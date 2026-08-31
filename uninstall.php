@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall RakeshDhiman Invoice Manager for WooCommerce.
+ * Uninstall PDF Invoice Document Manager for WooCommerce.
  *
  * Cleans up plugin settings, order meta (legacy post-type and HPOS),
  * and product meta when the user has opted in to data removal.

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: RakeshDhiman Invoice Manager for WooCommerce 2.0.3\\n"
+"Project-Id-Version: PDF Invoice Document Manager for WooCommerce 2.0.3\\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rakeshdhiman-invoice-manager-woocommerce\\n"
 "POT-Creation-Date: 2026-05-02 00:00+0000\\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\\n"

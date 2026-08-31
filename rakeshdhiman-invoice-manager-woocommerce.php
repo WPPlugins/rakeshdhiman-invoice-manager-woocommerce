@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       RakeshDhiman Invoice Manager for WooCommerce
+ * Plugin Name:       PDF Invoice Document Manager for WooCommerce
  * Description:       Generates WooCommerce invoices with automatic numbering, company branding, product table, and bank details. View and print from admin and customer My Account pages, with PDF download powered by Dompdf. Supports HPOS and WordPress Multisite.
- * Version:           2.0.8
+ * Version:           2.0.9
  * Author:            Rakesh Kumar
  * Author URI:        https://github.com/rakeshdhiman644
  * Requires at least: 6.5
@@ -13,7 +13,7 @@
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  *
- * @package  RakeshDhiman_Invoice_Manager_for_WooCommerce
+ * @package  PDF_Invoice_Document_Manager_for_WooCommerce
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'WCDI_FILE', __FILE__ );
 define( 'WCDI_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WCDI_URL', plugin_dir_url( __FILE__ ) );
-define( 'WCDI_VERSION', '2.0.8' );
+define( 'WCDI_VERSION', '2.0.9' );
 
 // Load Composer autoloader for Dompdf.
 $wcdi_autoload = WCDI_PATH . 'vendor/autoload.php';
@@ -99,7 +99,7 @@ add_action(
 
 				printf(
 					'<div class="notice notice-warning"><p>%s</p></div>',
-					esc_html__( 'RakeshDhiman Invoice Manager for WooCommerce requires WooCommerce to be active.', 'rakeshdhiman-invoice-manager-woocommerce' )
+					esc_html__( 'PDF Invoice Document Manager for WooCommerce requires WooCommerce to be active.', 'rakeshdhiman-invoice-manager-woocommerce' )
 				);
 			}
 		);

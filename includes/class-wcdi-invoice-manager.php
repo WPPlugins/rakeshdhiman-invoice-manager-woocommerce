@@ -31,7 +31,7 @@ class WCDI_Invoice_Manager {
 
 			add_meta_box(
 				'wcdi_invoice_box',
-				__( 'Order Tools', 'rakeshdhiman-invoice-manager-woocommerce' ),
+				__( 'Invoice & Documents', 'rakeshdhiman-invoice-manager-woocommerce' ),
 				array( __CLASS__, 'render_admin_button' ),
 				$screen,
 				'side',
@@ -329,34 +329,110 @@ class WCDI_Invoice_Manager {
     	}
 
     	printf(
-    		'<a class="button button-small wcdi-orders-list-invoice" href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+    		'<a class="button button-compact wcdi-orders-list-invoice" href="%1$s" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-media-document"></span>%2$s</a>',
     		esc_url( self::get_invoice_url( $order, 'admin' ) ),
     		esc_html__( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' )
     	);
     }
 
 
-    public static function render_admin_button( $post_or_order_object ) {
-		// Convert to WC_Order no matter what is passed
-    	$order = ( $post_or_order_object instanceof WP_Post )
-    	? wc_get_order( $post_or_order_object->ID )
-    	: $post_or_order_object;
+    // public static function render_admin_button( $post_or_order_object ) {
+	// 	// Convert to WC_Order no matter what is passed
+    // 	$order = ( $post_or_order_object instanceof WP_Post )
+    // 	? wc_get_order( $post_or_order_object->ID )
+    // 	: $post_or_order_object;
 
-    	if ( ! $order instanceof WC_Order ) {
-    		return;
-    	}
+    // 	if ( ! $order instanceof WC_Order ) {
+    // 		return;
+    // 	}
 
-    	printf(
-    		'<p><a class="button button-secondary" href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a></p>',
-    		esc_url( self::get_invoice_url( $order, 'admin' ) ),
-    		esc_html__( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' )
-    	);
+    // 	printf(
+    // 		'<p><a class="button button-compact" href="%1$s" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-media-document"></span>%2$s</a></p>',
+    // 		esc_url( self::get_invoice_url( $order, 'admin' ) ),
+    // 		esc_html__( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' )
+    // 	);
 
-		/**
-		 * Allow Pro version to add more buttons.
-		 */
-		do_action( 'wcdi_admin_order_buttons', $order );
+	// 	/**
+	// 	 * Allow Pro version to add more buttons.
+	// 	 */
+	// 	do_action( 'wcdi_admin_order_buttons', $order );
+	// }
+
+
+	public static function render_admin_button( $post_or_order_object ) {
+	$order = ( $post_or_order_object instanceof WP_Post )
+		? wc_get_order( $post_or_order_object->ID )
+		: $post_or_order_object;
+
+	if ( ! $order instanceof WC_Order ) {
+		return;
 	}
+
+	$admin_url = self::get_invoice_url( $order, 'admin' );
+	$guest_url = self::get_invoice_url( $order, 'customer' );
+
+	$phone = $order->get_billing_phone()
+	? preg_replace( '/[^0-9]/', '', $order->get_billing_phone() )
+	: '';
+
+	$whatsapp_url = '';
+
+	if ( ! empty( $phone ) ) {
+
+		$order_number   = $order->get_order_number();
+		$customer_name  = $order->get_formatted_billing_full_name();
+		$customer_phone = $order->get_billing_phone();
+		$order_date     = wc_format_datetime( $order->get_date_created() );
+		$payment_method = $order->get_payment_method_title();
+		$order_total    = html_entity_decode( wp_strip_all_tags( $order->get_formatted_order_total() ) );
+		$guest_url      = self::get_invoice_url( $order, 'customer' );
+		$store_name     = get_bloginfo( 'name' );
+
+		// Build professional message
+		$message  = urlencode( "Invoice from {$store_name}" ) . '%0A%0A';
+		$message .= urlencode( "Hello {$customer_name}," ) . '%0A%0A';
+		$message .= urlencode( "Thank you for your order. Please find your invoice details below:" ) . '%0A%0A';
+		$message .= urlencode( "*Order Number:* #{$order_number}" ) . '%0A';
+		$message .= urlencode( "*Order Date:* {$order_date}" ) . '%0A';
+		$message .= urlencode( "*Payment Method:* {$payment_method}" ) . '%0A';
+		$message .= urlencode( "*Order Total:* {$order_total}" ) . '%0A%0A';
+		$message .= urlencode( "*You can download your invoice using the link below:*" ) . '%0A';
+		$message .= urlencode( $guest_url ) . '%0A%0A';
+		$message .= urlencode( "Thank you for shopping with us!" );
+
+		$whatsapp_url = 'https://wa.me/' . $phone . '?text=' . $message;
+	}
+
+	?>
+	<div class="wcdi-order-tools">
+		<p>
+			<a class="button button-compact" href="<?php echo esc_url( $admin_url ); ?>" target="_blank" rel="noopener noreferrer">
+				<span class="dashicons dashicons-media-document" style="margin-right: 4px;"></span>
+				<?php esc_html_e( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+			</a>
+		</p>
+
+		<?php if ( $whatsapp_url ) : ?>
+		<p>
+			<a
+				class="button button-compact"
+				href="<?php echo esc_attr( $whatsapp_url ); ?>"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				<span
+					class="dashicons dashicons-share"
+					style="margin-right: 4px;"
+				></span>
+				<?php esc_html_e( 'Send on WhatsApp', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+			</a>
+		</p>
+	<?php endif; ?>
+
+		<?php do_action( 'wcdi_admin_order_buttons', $order ); ?>
+	</div>
+	<?php
+}
 
 	public static function render_hsn_field() {
 		echo '<div class="options_group">';

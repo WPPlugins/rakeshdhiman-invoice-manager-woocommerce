@@ -237,15 +237,36 @@ class WCDI_Settings {
 			$output['email_attachment_types'] = array_values( array_map( 'sanitize_text_field', array_map( 'strval', (array) $raw_types ) ) );
 		}
 
-		if ( $validate_required ) {
+		// if ( $validate_required ) {
+		// 	self::validate_required_settings( $output, $current, $input );
+
+		// 	if ( class_exists( 'WCDI_PDF_Generator' ) ) {
+		// 		WCDI_PDF_Generator::clear_cache();
+		// 	}
+		// }
+
+		// return $output;
+        if ( $validate_required ) {
 			self::validate_required_settings( $output, $current, $input );
 
 			if ( class_exists( 'WCDI_PDF_Generator' ) ) {
 				WCDI_PDF_Generator::clear_cache();
 			}
+
+			// Show success notice only when no errors were added.
+			$errors = get_settings_errors( self::OPTION_KEY );
+			if ( empty( $errors ) ) {
+				add_settings_error(
+					self::OPTION_KEY,
+					'settings_updated',
+					__( 'Settings saved.', 'rakeshdhiman-invoice-manager-woocommerce' ),
+					'success'
+				);
+			}
 		}
 
 		return $output;
+
 	}
 
 	protected static function validate_required_settings( &$output, $current, $input ) {
@@ -402,11 +423,12 @@ class WCDI_Settings {
 
 		wp_add_inline_style(
 			'wcdi-admin-preview',
-			'.wcdi-pro-compare { margin: 30px 0;}
+			':root {--wcdi-border: #c3c4c7;--wcdi-radius: 8px;}
+			.wcdi-pro-compare { margin: 30px 0;}
 			.wcdi-pro-compare h2 { text-align: center; font-size: 20px; font-weight: 600; margin: 0 0 4px; }
 			.wcdi-pro-compare .wcdi-pro-compare-sub { text-align: center; font-size: 13px; color: #646970; margin: 0 0 20px; }
 			.wcdi-pro-compare-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-			.wcdi-pro-compare-plan { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 18px; text-align: center; }
+			.wcdi-pro-compare-plan { background: #fff; border: 1px solid var(--wcdi-border); border-radius: var(--wcdi-radius); padding: 18px; text-align: center; }
 			.wcdi-pro-compare-plan.is-pro { border: 2px solid var(--wp-admin-theme-color); position: relative; }
 			.wcdi-pro-compare-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--wp-admin-theme-color); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 12px; border-radius: 4px; white-space: nowrap; }
 			.wcdi-pro-compare-plan-label { font-size: 12px; color: #646970; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .04em; }
@@ -415,13 +437,13 @@ class WCDI_Settings {
 			.wcdi-pro-compare-plan-note { font-size: 12px; color: #646970; margin: 0 0 16px; }
 			.wcdi-pro-compare-btn { display: inline-block; width: 100%; box-sizing: border-box; padding: 10px 0; border-radius: 4px; font-size: 13px; font-weight: 600; text-decoration: none; text-align: center; }
 			.wcdi-pro-compare-btn-outline { border: 1px solid #8c8f94; color: #1d2327; background: #fff; }
-			.wcdi-pro-compare-btn-fill { border: none; background: var(--wp-admin-theme-color); color: #fff; }
-			.wcdi-pro-compare-table { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; overflow: hidden; }
-			.wcdi-pro-compare-row-head { display: grid; grid-template-columns: 2fr 1fr 1fr; background: #f6f7f7; border-bottom: 1px solid #dcdcde; padding: 10px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #646970; }
+			.wcdi-pro-compare-btn-fill { border: 1px solid var(--wp-admin-theme-color); background: var(--wp-admin-theme-color); color: #fff; }
+			.wcdi-pro-compare-table { background: #fff; border: 1px solid var(--wcdi-border); border-radius: var(--wcdi-radius); overflow: hidden; }
+			.wcdi-pro-compare-row-head { display: grid; grid-template-columns: 2fr 1fr 1fr; background: #f6f7f7; border-bottom: 1px solid var(--wcdi-border); padding: 10px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #646970; }
 			.wcdi-pro-compare-row-head span:nth-child(2), .wcdi-pro-compare-row-head span:nth-child(3) { text-align: center; }
 			.wcdi-pro-compare-row-head span:nth-child(3) { color: var(--wp-admin-theme-color); }
-			.wcdi-pro-compare-section { display: grid; grid-template-columns: 2fr 1fr 1fr; background: #f6f7f7; border-bottom: 1px solid #dcdcde; padding: 8px 16px 4px; font-size: 11px; font-weight: 600; color: #646970; text-transform: uppercase; letter-spacing: .03em; }
-			.wcdi-pro-compare-row { display: grid; grid-template-columns: 2fr 1fr 1fr; padding: 10px 16px; border-bottom: 1px solid #dcdcde; align-items: center; }
+			.wcdi-pro-compare-section { display: grid; grid-template-columns: 2fr 1fr 1fr; background: #f6f7f7; border-bottom: 1px solid var(--wcdi-border); padding: 8px 16px 4px; font-size: 11px; font-weight: 600; color: #646970; text-transform: uppercase; letter-spacing: .03em; }
+			.wcdi-pro-compare-row { display: grid; grid-template-columns: 2fr 1fr 1fr; padding: 10px 16px; border-bottom: 1px solid var(--wcdi-border); align-items: center; }
 			.wcdi-pro-compare-row:last-child { border-bottom: none; }
 			.wcdi-pro-compare-feat { font-size: 13px; color: #1d2327; }
 			.wcdi-pro-compare-feat small { display: block; font-size: 11px; color: #646970; margin-top: 1px; }
@@ -500,22 +522,26 @@ class WCDI_Settings {
 		$preview_nonce = wp_create_nonce( 'wcdi-preview-nonce' );
 		?>
 		<div class="wrap wcdi-admin-wrap">
-
+            
 			<div class="wcdi-page-header">
 				<div class="wcdi-page-header-icon" aria-hidden="true">
 					<span class="dashicons dashicons-media-spreadsheet"></span>
 				</div>
 				<div class="wcdi-page-header-text">
-					<h1><?php esc_html_e( 'Invoice Settings', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></h1>
+					<div class="wcdi-page-title"><?php esc_html_e( 'Invoice Settings', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></div>
 					<p><?php esc_html_e( 'Control the business details and invoice layout used on every generated WooCommerce invoice.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
 				</div>
 				<?php if ( wcdi_is_pro_active() ) : ?>
 					<span class="wcdi-pro-pill"><?php esc_html_e( 'Pro Active', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></span>
 				<?php endif; ?>
 			</div>
+			
+			<h1 class="screen-reader-text"><?php esc_html_e( 'Invoice Settings', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></h1>
+
+			<?php settings_errors( self::OPTION_KEY ); ?>
 
 			<p class="wcdi-required-note"><?php esc_html_e( 'Fields marked Required must be filled before saving. Optional fields can be left blank and will be hidden on the invoice.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
-			<?php settings_errors( self::OPTION_KEY ); ?>
+			
 
 			<div class="wcdi-settings-container">
 				<div class="wcdi-settings-form">
@@ -818,6 +844,7 @@ class WCDI_Settings {
 			),
 			__( 'Pro — templates &amp; PDF', 'rakeshdhiman-invoice-manager-woocommerce' ) => array(
 				array( __( 'Custom HTML/CSS templates', 'rakeshdhiman-invoice-manager-woocommerce' ), __( 'full control over invoice design', 'rakeshdhiman-invoice-manager-woocommerce' ), false, true ),
+				array( __( 'Pre-designed templates', 'rakeshdhiman-invoice-manager-woocommerce' ), __( 'ready-made professional layouts', 'rakeshdhiman-invoice-manager-woocommerce' ), false, true ),
 				array( __( 'Browser PDF engine', 'rakeshdhiman-invoice-manager-woocommerce' ), __( 'Chrome/Edge headless, pixel-perfect', 'rakeshdhiman-invoice-manager-woocommerce' ), false, true ),
 			),
 			__( 'Pro — packing slips', 'rakeshdhiman-invoice-manager-woocommerce' ) => array(
@@ -834,12 +861,12 @@ class WCDI_Settings {
 		?>
 		<div class="wcdi-pro-compare">
 			<h2><?php esc_html_e( 'Free vs Pro', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></h2>
-			<p class="wcdi-pro-compare-sub"><?php esc_html_e( 'RakeshDhiman Invoice Manager for WooCommerce', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
+			<p class="wcdi-pro-compare-sub"><?php esc_html_e( 'PDF Invoice Document Manager for WooCommerce', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
 
 			<div class="wcdi-pro-compare-plans">
 				<div class="wcdi-pro-compare-plan">
 					<p class="wcdi-pro-compare-plan-label"><?php esc_html_e( 'Free', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
-					<p class="wcdi-pro-compare-plan-name"><?php esc_html_e( 'Invoice Manager', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
+					<p class="wcdi-pro-compare-plan-name"><?php esc_html_e( 'Invoice Document Manager', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
 					<p class="wcdi-pro-compare-plan-price">$0</p>
 					<p class="wcdi-pro-compare-plan-note"><?php esc_html_e( 'forever free · WordPress.org', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
 					<a class="wcdi-pro-compare-btn wcdi-pro-compare-btn-outline" href="<?php echo esc_url( $free_url ); ?>" target="_blank" rel="noopener noreferrer">
@@ -849,7 +876,7 @@ class WCDI_Settings {
 				<div class="wcdi-pro-compare-plan is-pro">
 					<span class="wcdi-pro-compare-badge"><?php esc_html_e( 'Most popular', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></span>
 					<p class="wcdi-pro-compare-plan-label"><?php esc_html_e( 'Pro', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
-					<p class="wcdi-pro-compare-plan-name"><?php esc_html_e( 'Invoice Manager Pro', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
+					<p class="wcdi-pro-compare-plan-name"><?php esc_html_e( 'Invoice Document Manager Pro', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
 					<p class="wcdi-pro-compare-plan-price"><?php esc_html_e( 'Upgrade', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
 					<p class="wcdi-pro-compare-plan-note"><?php esc_html_e( 'one-time · instant download', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
 					<a class="wcdi-pro-compare-btn wcdi-pro-compare-btn-fill" href="<?php echo esc_url( $pro_url ); ?>" target="_blank" rel="noopener noreferrer">

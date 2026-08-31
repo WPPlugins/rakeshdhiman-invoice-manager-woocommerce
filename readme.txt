@@ -1,10 +1,10 @@
-=== RakeshDhiman Invoice Manager for WooCommerce ===
+=== PDF Invoice Document Manager for WooCommerce ===
 Contributors: rakeshdhiman
 Tags: pdf invoice, invoice, woocommerce pdf invoice, packing slip, gst invoice
 Requires at least: 6.5
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.0.8
+Stable tag: 2.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Generate WooCommerce PDF invoices with automatic invoice numbering, GST/VAT supp
 
 == Description ==
 
-Looking for a free WooCommerce PDF Invoice plugin? RakeshDhiman Invoice Manager for WooCommerce helps you generate professional PDF invoices, print invoices, manage automatic invoice numbers, add GST/VAT details, and let customers download invoices directly from their account—without subscriptions or third-party services.
+Looking for a free WooCommerce PDF Invoice plugin? PDF Invoice Document Manager for WooCommerce helps you generate professional PDF invoices, print invoices, manage automatic invoice numbers, add GST/VAT details, and let customers download invoices directly from their account—without subscriptions or third-party services.
 
 Use it as a practical invoice generator for WooCommerce orders. Create a clean Customer Invoice, Tax Invoice, GST Invoice, VAT invoice, ABN invoice, EIN invoice, or general
 PDF Invoice using flexible labels that match your business and country.
@@ -56,6 +56,7 @@ access, guest invoice links, WooCommerce HPOS support, and a live invoice previe
 * Download invoice PDFs from the invoice viewer.
 * Show customer invoice actions in the WooCommerce My Account orders page for completed orders.
 * Allow guest invoice access through a valid WooCommerce order key.
+* Share secure, clickable invoice links directly through WhatsApp Web — no WhatsApp API required.
 * Show a friendly PDF error page if PDF generation fails.
 
 = Invoice Numbering =
@@ -132,7 +133,7 @@ access, guest invoice links, WooCommerce HPOS support, and a live invoice previe
 
 Need more advanced invoice workflows?
 
-Upgrade to [RakeshDhiman Invoice Manager for WooCommerce Pro](https://payhip.com/b/xkn6B) to unlock custom invoice templates, browser-based PDF generation, Packing Slip tools, WooCommerce email PDF attachments, bulk invoice printing, and ZIP downloads.
+Upgrade to [PDF Invoice Document Manager for WooCommerce Pro](https://payhip.com/b/xkn6B) to unlock custom invoice templates, browser-based PDF generation, Packing Slip tools, WooCommerce email PDF attachments, bulk invoice printing, and ZIP downloads.
 
 The Pro add-on requires the free WordPress.org plugin to be installed and active.
 
@@ -190,6 +191,7 @@ Upgrade to Pro if you need advanced automation, custom layouts, Packing Slip too
 = Pro Adds =
 
 * Custom Invoice Templates.
+* Pre-designed Templates.
 * Browser PDF Engine.
 * Packing Slip view and print.
 * Packing Slip PDF download.
@@ -332,6 +334,10 @@ No. Invoices are generated only when they are viewed or downloaded, helping keep
 Please use the WordPress.org support forum for this plugin.
 
 == Changelog ==
+
+= 2.0.9 =
+* Renamed plugin display name to PDF Invoice Document Manager for WooCommerce.
+* Updated plugin branding and documentation.
 
 = 2.0.8 =
 * Fixed invoice button display on HPOS order edit screen
