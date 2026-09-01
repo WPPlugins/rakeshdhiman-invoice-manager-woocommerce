@@ -261,13 +261,13 @@ class WCDI_Invoice_Manager {
 
 		$actions['wcdi_invoice'] = array(
 			'url'  => self::get_invoice_url( $order, 'customer' ),
-			'name' => __( 'Invoice', 'rakeshdhiman-invoice-manager-woocommerce' ),
+			'name' => __( 'View Invoice', 'rakeshdhiman-invoice-manager-woocommerce' ),
 		);
 
 		if ( class_exists( 'WCDI_PDF_Generator' ) ) {
 			$actions['wcdi_invoice_pdf'] = array(
 				'url'  => self::get_invoice_pdf_url( $order, 'customer' ),
-				'name' => __( 'Download PDF', 'rakeshdhiman-invoice-manager-woocommerce' ),
+				'name' => __( 'Download PDF Invoice', 'rakeshdhiman-invoice-manager-woocommerce' ),
 			);
 		}
 
@@ -300,13 +300,13 @@ class WCDI_Invoice_Manager {
     	foreach ( (array) $columns as $key => $label ) {
     		$new[ $key ] = $label;
     		if ( 'order_status' === $key ) {
-    			$new['wcdi_invoice'] = __( 'Invoice', 'rakeshdhiman-invoice-manager-woocommerce' );
+    			$new['wcdi_invoice'] = __( 'View Invoice', 'rakeshdhiman-invoice-manager-woocommerce' );
     		}
     	}
 
     	// Fallback if Status column key differs.
     	if ( ! isset( $new['wcdi_invoice'] ) ) {
-    		$new['wcdi_invoice'] = __( 'Invoice', 'rakeshdhiman-invoice-manager-woocommerce' );
+    		$new['wcdi_invoice'] = __( 'View Invoice', 'rakeshdhiman-invoice-manager-woocommerce' );
     	}
 
     	return $new;
@@ -331,7 +331,7 @@ class WCDI_Invoice_Manager {
     	printf(
     		'<a class="button button-compact wcdi-orders-list-invoice" href="%1$s" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-media-document"></span>%2$s</a>',
     		esc_url( self::get_invoice_url( $order, 'admin' ) ),
-    		esc_html__( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' )
+    		esc_html__( 'View Invoice', 'rakeshdhiman-invoice-manager-woocommerce' )
     	);
     }
 
@@ -372,8 +372,8 @@ class WCDI_Invoice_Manager {
 	$guest_url = self::get_invoice_url( $order, 'customer' );
 
 	$phone = $order->get_billing_phone()
-	? preg_replace( '/[^0-9]/', '', $order->get_billing_phone() )
-	: '';
+		? preg_replace( '/[^0-9]/', '', $order->get_billing_phone() )
+		: '';
 
 	$whatsapp_url = '';
 
@@ -381,55 +381,51 @@ class WCDI_Invoice_Manager {
 
 		$order_number   = $order->get_order_number();
 		$customer_name  = $order->get_formatted_billing_full_name();
-		$customer_phone = $order->get_billing_phone();
 		$order_date     = wc_format_datetime( $order->get_date_created() );
 		$payment_method = $order->get_payment_method_title();
 		$order_total    = html_entity_decode( wp_strip_all_tags( $order->get_formatted_order_total() ) );
-		$guest_url      = self::get_invoice_url( $order, 'customer' );
 		$store_name     = get_bloginfo( 'name' );
 
-		// Build professional message
-		$message  = urlencode( "Invoice from {$store_name}" ) . '%0A%0A';
-		$message .= urlencode( "Hello {$customer_name}," ) . '%0A%0A';
-		$message .= urlencode( "Thank you for your order. Please find your invoice details below:" ) . '%0A%0A';
-		$message .= urlencode( "*Order Number:* #{$order_number}" ) . '%0A';
-		$message .= urlencode( "*Order Date:* {$order_date}" ) . '%0A';
-		$message .= urlencode( "*Payment Method:* {$payment_method}" ) . '%0A';
-		$message .= urlencode( "*Order Total:* {$order_total}" ) . '%0A%0A';
-		$message .= urlencode( "*You can download your invoice using the link below:*" ) . '%0A';
-		$message .= urlencode( $guest_url ) . '%0A%0A';
-		$message .= urlencode( "Thank you for shopping with us!" );
+		// Professional WhatsApp message
+		$message  = rawurlencode( "Invoice from {$store_name}" ) . '%0A%0A';
+		$message .= rawurlencode( "Hello {$customer_name}," ) . '%0A%0A';
+		$message .= rawurlencode( "Thank you for your order. Please find your invoice details below:" ) . '%0A%0A';
+		$message .= rawurlencode( "*Order Number:* #{$order_number}" ) . '%0A';
+		$message .= rawurlencode( "*Order Date:* {$order_date}" ) . '%0A';
+		$message .= rawurlencode( "*Payment Method:* {$payment_method}" ) . '%0A';
+		$message .= rawurlencode( "*Order Total:* {$order_total}" ) . '%0A%0A';
+		$message .= rawurlencode( "Download Invoice:" ) . '%0A';
+		$message .= rawurlencode( $guest_url ) . '%0A%0A';
+		$message .= rawurlencode( "Thank you for shopping with us!" );
 
 		$whatsapp_url = 'https://wa.me/' . $phone . '?text=' . $message;
 	}
-
 	?>
 	<div class="wcdi-order-tools">
-		<p>
-			<a class="button button-compact" href="<?php echo esc_url( $admin_url ); ?>" target="_blank" rel="noopener noreferrer">
-				<span class="dashicons dashicons-media-document" style="margin-right: 4px;"></span>
-				<?php esc_html_e( 'Open Invoice', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+		<p class="wcdi-tool-row">
+			<a class="button button-compact wcdi-tool-btn" href="<?php echo esc_url( $admin_url ); ?>" target="_blank" rel="noopener noreferrer">
+				<span class="dashicons dashicons-media-document"></span>
+				<span class="wcdi-btn-text"><?php esc_html_e( 'View Invoice', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></span>
 			</a>
 		</p>
 
 		<?php if ( $whatsapp_url ) : ?>
-		<p>
-			<a
-				class="button button-compact"
-				href="<?php echo esc_attr( $whatsapp_url ); ?>"
-				target="_blank"
-				rel="noopener noreferrer"
-			>
-				<span
-					class="dashicons dashicons-share"
-					style="margin-right: 4px;"
-				></span>
-				<?php esc_html_e( 'Send on WhatsApp', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
-			</a>
-		</p>
-	<?php endif; ?>
+			<p class="wcdi-tool-row">
+				<a class="button button-compact wcdi-tool-btn" href="<?php echo esc_attr( $whatsapp_url ); ?>" target="_blank" rel="noopener noreferrer">
+					<span class="dashicons dashicons-share"></span>
+					<span class="wcdi-btn-text"><?php esc_html_e( 'Send on WhatsApp', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></span>
+				</a>
+			</p>
+		<?php endif; ?>
 
-		<?php do_action( 'wcdi_admin_order_buttons', $order ); ?>
+		<?php
+		/**
+		 * Allow Pro version to add more buttons.
+		 *
+		 * @param WC_Order $order Order object.
+		 */
+		do_action( 'wcdi_admin_order_buttons', $order );
+		?>
 	</div>
 	<?php
 }

@@ -4,9 +4,10 @@ Tags: pdf invoice, invoice, woocommerce pdf invoice, packing slip, gst invoice
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.0.9
+Stable tag: 2.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Donate link: https://razorpay.me/@rakeshkumar5140
 
 Generate WooCommerce PDF invoices with automatic invoice numbering, GST/VAT support, customer downloads, branding, and printing.
 
@@ -334,6 +335,13 @@ No. Invoices are generated only when they are viewed or downloaded, helping keep
 Please use the WordPress.org support forum for this plugin.
 
 == Changelog ==
+
+= 2.0.10 =
+* Added **Send on WhatsApp** button to share invoice details and secure, clickable invoice links directly through WhatsApp Web.
+* Added invoice action icons for improved visibility and usability.
+* Improved invoice settings form styling and layout.
+* Fixed admin CSS inconsistencies and styling issues.
+* Improved overall invoice action button presentation and admin interface.
 
 = 2.0.9 =
 * Renamed plugin display name to PDF Invoice Document Manager for WooCommerce.
