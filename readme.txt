@@ -4,7 +4,7 @@ Tags: pdf invoice, invoice, woocommerce pdf invoice, packing slip, gst invoice
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.0.10
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://razorpay.me/@rakeshkumar5140
@@ -335,6 +335,16 @@ No. Invoices are generated only when they are viewed or downloaded, helping keep
 Please use the WordPress.org support forum for this plugin.
 
 == Changelog ==
+
+= 2.1.0 =
+* Added **Invoice Date Format** setting under Invoice Numbering & Date — choose WordPress default or common formats (Y-m-d, d/m/Y, F j, Y, and more) for how the invoice date appears on invoices and PDFs.
+* Added optional **usage sharing (telemetry)** with explicit admin opt-in and easy opt-out from Invoice Settings.
+* Usage sharing may send limited technical data only after Allow: site URL, anonymous install ID, plugin version, WordPress version, WooCommerce version, PHP version, site locale, status (active/deactivated), and timestamp.
+* Usage sharing does not collect customer, order, invoice, or account data.
+* Added admin notice and settings checkbox for usage sharing, with clear disclosure of what is sent and where.
+* Added privacy policy suggested text via WordPress privacy tools when usage sharing is available.
+* Documented external reporting endpoint (Google Apps Script / Google Sheets) in the readme for transparency.
+* Improved telemetry transport defaults (SSL verification enabled; non-blocking requests for normal pings).
 
 = 2.0.10 =
 * Added **Send on WhatsApp** button to share invoice details and secure, clickable invoice links directly through WhatsApp Web.

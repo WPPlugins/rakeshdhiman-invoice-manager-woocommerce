@@ -129,6 +129,7 @@ class WCDI_Settings {
 			'invoice_prefix'            => 'INV-',
 			'next_invoice_number'       => 100001,
 			'invoice_number_padding'    => 6,
+			'invoice_date_format'       => '',
 			'pdf_engine'                => 'auto',
 			'browser_binary_path'       => '',
 			'allow_remote_pdf_assets'   => 'no',
@@ -220,6 +221,7 @@ class WCDI_Settings {
 		$output['next_invoice_number']      = max( 1, absint( $input['next_invoice_number'] ?? $current['next_invoice_number'] ) );
 		$output['invoice_number_padding']   = max( 1, absint( $input['invoice_number_padding'] ?? $current['invoice_number_padding'] ) );
 		$output['pdf_engine']               = in_array( $input['pdf_engine'] ?? '', array( 'auto', 'browser', 'dompdf' ), true ) ? $input['pdf_engine'] : $current['pdf_engine'];
+		$output['invoice_date_format']      = sanitize_text_field( $input['invoice_date_format'] ?? $current['invoice_date_format'] ?? '' );
 		$output['browser_binary_path']      = sanitize_text_field( $input['browser_binary_path'] ?? $current['browser_binary_path'] );
 		$output['allow_remote_pdf_assets']  = isset( $input['allow_remote_pdf_assets'] ) && 'yes' === wp_unslash( $input['allow_remote_pdf_assets'] ) ? 'yes' : 'no';
 		$output['enable_packing_slip']      = isset( $input['enable_packing_slip'] ) && 'yes' === wp_unslash( $input['enable_packing_slip'] ) ? 'yes' : 'no';
@@ -731,6 +733,51 @@ class WCDI_Settings {
 										<th scope="row"><label for="wcdi_invoice_number_padding"><?php esc_html_e( 'Number Padding', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
 										<td><input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[invoice_number_padding]" id="wcdi_invoice_number_padding" type="number" min="1" class="small-text" value="<?php echo esc_attr( $settings['invoice_number_padding'] ); ?>"></td>
 									</tr>
+
+									<tr>
+									<th scope="row"><label for="wcdi_invoice_date_format"><?php esc_html_e( 'Invoice Date Format', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
+									<td>
+										<?php
+										$current_date_format = $settings['invoice_date_format'] ?? '';
+										$today = current_time( 'timestamp' );
+
+										$date_formats = array(
+											'F j, Y',
+											'j F Y',
+											'Y-m-d',
+											'd/m/Y',
+											'm/d/Y',
+											'd-m-Y',
+											'd.m.Y',
+											'j M Y',
+											'M j, Y',
+										);
+										?>
+
+										<select
+											name="<?php echo esc_attr( self::OPTION_KEY ); ?>[invoice_date_format]"
+											id="wcdi_invoice_date_format"
+											class="wcdi-preview-input"
+										>
+											<option value="" <?php selected( $current_date_format, '' ); ?>>
+												<?php esc_html_e( 'WordPress default (Settings → General)', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+											</option>
+
+											<?php foreach ( $date_formats as $format ) : ?>
+												<?php $preview_date = wp_date( $format, $today ); ?>
+
+												<option
+													value="<?php echo esc_attr( $format ); ?>"
+													<?php selected( $current_date_format, $format ); ?>
+												>
+													<?php echo esc_html( $preview_date . ' (' . $format . ')' ); ?>
+												</option>
+											<?php endforeach; ?>
+										</select>
+										<p class="description"><?php esc_html_e( 'How the invoice date appears on invoices and PDFs. Choose “WordPress default” to follow your site’s date format.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
+									</td>
+								</tr> 
+
 								</tbody>
 							</table>
 						</div>
@@ -762,6 +809,14 @@ class WCDI_Settings {
 								</tbody>
 							</table>
 						</div>
+
+						<?php
+						if ( class_exists( 'WCDI_Telemetry' ) ) {
+							// Prefer a shared instance if you store one; otherwise:
+							$telemetry = new WCDI_Telemetry(); // only if not already instantiated as singleton
+							$telemetry->show_settings_field();
+						}
+						?>
 
 						<?php if ( ! wcdi_is_pro_active() ) : ?>
 							<?php self::render_pro_comparison_table(); ?>

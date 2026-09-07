@@ -381,22 +381,51 @@ class WCDI_Invoice_Manager {
 
 		$order_number   = $order->get_order_number();
 		$customer_name  = $order->get_formatted_billing_full_name();
-		$order_date     = wc_format_datetime( $order->get_date_created() );
+		//$order_date     = wc_format_datetime( $order->get_date_created() );
+
+
+		$settings = get_option( 'wcdi_settings', array() );
+
+		$invoice_date_format = $settings['invoice_date_format'] ?? '';
+
+		$order_date = ! empty( $invoice_date_format )
+			? wp_date( $invoice_date_format, $order->get_date_created()->getTimestamp() )
+			: wc_format_datetime( $order->get_date_created() );
+
 		$payment_method = $order->get_payment_method_title();
 		$order_total    = html_entity_decode( wp_strip_all_tags( $order->get_formatted_order_total() ) );
 		$store_name     = get_bloginfo( 'name' );
+		
 
 		// Professional WhatsApp message
-		$message  = rawurlencode( "Invoice from {$store_name}" ) . '%0A%0A';
-		$message .= rawurlencode( "Hello {$customer_name}," ) . '%0A%0A';
-		$message .= rawurlencode( "Thank you for your order. Please find your invoice details below:" ) . '%0A%0A';
-		$message .= rawurlencode( "*Order Number:* #{$order_number}" ) . '%0A';
-		$message .= rawurlencode( "*Order Date:* {$order_date}" ) . '%0A';
-		$message .= rawurlencode( "*Payment Method:* {$payment_method}" ) . '%0A';
-		$message .= rawurlencode( "*Order Total:* {$order_total}" ) . '%0A%0A';
-		$message .= rawurlencode( "Download Invoice:" ) . '%0A';
+		$message  = rawurlencode( "Hello {$customer_name}," ) . '%0A%0A';
+
+		$message .= rawurlencode(
+			"Thank you for placing your order with *{$store_name}*. We appreciate your business."
+		) . '%0A%0A';
+
+		$message .= rawurlencode( "*Order Details*" ) . '%0A';
+		$message .= rawurlencode( "• *Order Number:* #{$order_number}" ) . '%0A';
+		$message .= rawurlencode( "• *Order Date:* {$order_date}" ) . '%0A';
+		$message .= rawurlencode( "• *Payment Method:* {$payment_method}" ) . '%0A';
+		$message .= rawurlencode( "• *Order Total:* {$order_total}" ) . '%0A%0A';
+
+		$message .= rawurlencode(
+			"You can view or download your invoice here:"
+		) . '%0A';
+
 		$message .= rawurlencode( $guest_url ) . '%0A%0A';
-		$message .= rawurlencode( "Thank you for shopping with us!" );
+
+		$message .= rawurlencode(
+			"If you have any questions regarding your order or invoice, please feel free to contact us."
+		) . '%0A%0A';
+
+		$message .= rawurlencode(
+			"Thank you for choosing *{$store_name}*."
+		) . '%0A%0A';
+
+		$message .= rawurlencode( "Best regards," ) . '%0A';
+		$message .= rawurlencode( "*{$store_name}*" );
 
 		$whatsapp_url = 'https://wa.me/' . $phone . '?text=' . $message;
 	}
@@ -705,6 +734,7 @@ class WCDI_Invoice_Manager {
 
 
 	protected static function build_invoice_data( WC_Order $order, $settings = null ) {
+
 		if ( null === $settings ) {
 			$settings = WCDI_Settings::get_settings();
 		}
@@ -949,7 +979,9 @@ class WCDI_Invoice_Manager {
 				wc_string_to_datetime(
 					$order->get_meta( '_wcdi_invoice_date', true )
 				),
-				get_option( 'date_format' )
+				! empty( $settings['invoice_date_format'] )
+					? $settings['invoice_date_format']
+					: get_option( 'date_format' )
 			),
 
 			'billing_lines'    => self::get_billing_lines( $order ),
@@ -1964,16 +1996,33 @@ protected static function get_initials( $company_name ) {
 		return $settings;
 	}
 
+	// protected static function get_sample_order() {
+	// 	$orders = wc_get_orders(
+	// 		array(
+	// 			'limit'   => 1,
+	// 			'return'  => 'objects',
+	// 			'orderby' => 'date',
+	// 			'order'   => 'DESC',
+	// 		)
+	// 	);
+
+	// 	return ! empty( $orders ) ? $orders[0] : null;
+	// }
+
 	protected static function get_sample_order() {
-		$orders = wc_get_orders(
-			array(
-				'limit'   => 1,
-				'return'  => 'objects',
-				'orderby' => 'date',
-				'order'   => 'DESC',
-			)
+    $orders = wc_get_orders(
+        array(
+            'limit'   => 1,
+            'return'  => 'objects',
+            'orderby' => 'date',
+            'order'   => 'DESC',
+            'type'    => 'shop_order',
+        )
 		);
 
-		return ! empty( $orders ) ? $orders[0] : null;
+		return ! empty( $orders ) && $orders[0] instanceof WC_Order
+			? $orders[0]
+			: null;
 	}
+
 }

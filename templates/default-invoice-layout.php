@@ -47,11 +47,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<table style="width: auto; margin-left: auto; border-collapse: collapse;">
 							<tbody>
 								<tr>
-									<td><?php esc_html_e( 'Invoice Number', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></td>
+									<td><?php esc_html_e( 'Invoice No.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></td>
 									<td><?php echo esc_html( $invoice['invoice_number'] ); ?></td>
 								</tr>
 								<tr>
-									<td><?php esc_html_e( 'Order Number', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></td>
+									<td><?php esc_html_e( 'Order No.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></td>
 									<td>#<?php echo esc_html( $invoice['order_number'] ); ?></td>
 								</tr>
 								<tr>
