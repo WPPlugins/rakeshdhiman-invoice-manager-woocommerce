@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PDF Invoice Document Manager for WooCommerce
  * Description:       Generates WooCommerce invoices with automatic numbering, company branding, product table, and bank details. View and print from admin and customer My Account pages, with PDF download powered by Dompdf. Supports HPOS and WordPress Multisite.
- * Version:           2.1.0
+ * Version:           2.1.1
  * Author:            Rakesh Kumar
  * Author URI:        https://github.com/rakeshdhiman644
  * Requires at least: 6.5
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'WCDI_FILE', __FILE__ );
 define( 'WCDI_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WCDI_URL', plugin_dir_url( __FILE__ ) );
-define( 'WCDI_VERSION', '2.1.0' );
+define( 'WCDI_VERSION', '2.1.1' );
 
 // Load Composer autoloader for Dompdf.
 $wcdi_autoload = WCDI_PATH . 'vendor/autoload.php';
@@ -34,6 +34,8 @@ if ( file_exists( $wcdi_autoload ) ) {
 require_once WCDI_PATH . 'includes/class-wcdi-settings.php';
 require_once WCDI_PATH . 'includes/class-wcdi-invoice-manager.php';
 require_once WCDI_PATH . 'includes/class-wcdi-pdf-generator.php';
+require_once WCDI_PATH . 'includes/class-wcdi-packing-slip.php';
+require_once WCDI_PATH . 'includes/class-wcdi-email-attachments.php';
 
 require_once WCDI_PATH . 'includes/class-wcdi-orders-list.php';
 
@@ -42,7 +44,10 @@ if ( class_exists( 'WCDI_Telemetry' ) ) {
 	new WCDI_Telemetry();
 }
 
-register_activation_hook( WCDI_FILE, array( 'WCDI_Settings', 'activate' ) );
+// register_activation_hook( WCDI_FILE, array( 'WCDI_Settings', 'activate' ) );
+// register_deactivation_hook( WCDI_FILE, 'wcdi_deactivate' );
+
+register_activation_hook( WCDI_FILE, 'wcdi_activate' );
 register_deactivation_hook( WCDI_FILE, 'wcdi_deactivate' );
 
 /**
@@ -73,6 +78,17 @@ function wcdi_deactivate() {
 	wp_clear_scheduled_hook( 'wcdi_telemetry_cron' );
 }
 
+function wcdi_activate() {
+	if ( class_exists( 'WCDI_Settings' ) && method_exists( 'WCDI_Settings', 'activate' ) ) {
+		WCDI_Settings::activate();
+	}
+
+	if ( class_exists( 'WCDI_Telemetry' ) ) {
+		$telemetry = new WCDI_Telemetry();
+		$telemetry->on_activate();
+	}
+}
+
 add_action(
 	'before_woocommerce_init',
 	static function () {
@@ -99,6 +115,8 @@ add_action(
 
 			WCDI_Invoice_Manager::init();
 			WCDI_Orders_List::init();
+			WCDI_Packing_Slip::init();
+			WCDI_Email_Attachments::init();
 
 			// Allow guest customers to view/download invoices via order key.
 			add_action( 'admin_post_nopriv_wcdi_invoice', array( 'WCDI_Invoice_Manager', 'render_invoice' ) );

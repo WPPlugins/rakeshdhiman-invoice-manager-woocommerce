@@ -120,7 +120,7 @@ class WCDI_Telemetry {
 		if ( 'opt_in' === $choice ) {
 			update_option( $this->option_key, 'opted_in', false );
 			$this->schedule_cron();
-			$this->send_telemetry_payload();
+			$this->send_telemetry_payload( 'active' );
 		} else {
 			update_option( $this->option_key, 'opted_out', false );
 			$this->clear_cron();
@@ -159,7 +159,7 @@ class WCDI_Telemetry {
 			$this->schedule_cron();
 
 			if ( 'opted_in' !== $previous ) {
-				$this->send_telemetry_payload();
+				$this->send_telemetry_payload( 'active' );
 			}
 		} else {
 			update_option( $this->option_key, 'opted_out', false );
@@ -194,60 +194,72 @@ class WCDI_Telemetry {
 	}
 
 	/**
-     * Send payload only when opted in (or forced for deactivation ping).
-     *
-     * @param string $status active|deactivated
-     * @param bool   $force  Allow send on deactivation path.
-     */
-    public function send_telemetry_payload( $status = 'active', $force = false ) {
-        if ( ! $force && ! $this->is_opted_in() ) {
-            return;
-        }
+	 * Send payload only when opted in (or forced for deactivation ping).
+	 *
+	 * @param string $status active|deactivated
+	 * @param bool   $force  Allow send on deactivation path.
+	 */
+	public function send_telemetry_payload( $status = 'active', $force = false ) {
+		if ( ! $force && ! $this->is_opted_in() ) {
+			return;
+		}
 
-        if ( $force && 'deactivated' === $status && ! $this->is_opted_in() ) {
-            return;
-        }
+		if ( $force && 'deactivated' === $status && ! $this->is_opted_in() ) {
+			return;
+		}
 
-        $payload = array(
-            'site_uuid'           => $this->get_site_uuid(),
-            'site_url'            => site_url(),
-            'plugin_version'      => defined( 'WCDI_VERSION' ) ? WCDI_VERSION : '',
-            'wordpress_version'   => get_bloginfo( 'version' ),
-            'woocommerce_version' => defined( 'WC_VERSION' ) ? WC_VERSION : 'not_installed',
-            'php_version'         => PHP_VERSION,
-            'locale'              => get_locale(),
-            'status'              => sanitize_key( $status ),
-            'timestamp'           => gmdate( 'Y-m-d H:i:s' ),
-        );
+		$payload = array(
+			'site_uuid'           => $this->get_site_uuid(),
+			'site_url'            => site_url(),
+			'plugin_version'      => defined( 'WCDI_VERSION' ) ? WCDI_VERSION : '',
+			'wordpress_version'   => get_bloginfo( 'version' ),
+			'woocommerce_version' => defined( 'WC_VERSION' ) ? WC_VERSION : 'not_installed',
+			'php_version'         => PHP_VERSION,
+			'locale'              => get_locale(),
+			'status'              => sanitize_key( $status ),
+			'timestamp'           => gmdate( 'Y-m-d H:i:s' ),
+		);
 
-        $payload = apply_filters( 'wcdi_telemetry_payload', $payload );
+		$payload = apply_filters( 'wcdi_telemetry_payload', $payload );
 
-        wp_remote_post(
-            $this->api_url,
-            array(
-                'method'      => 'POST',
-                'timeout'     => 8,
-                'redirection' => 3,
-                'blocking'    => ( 'deactivated' === $status ),
-                'sslverify'   => true,
-                'body'        => $payload,
-                'headers'     => array(
-                    'Content-Type' => 'application/x-www-form-urlencoded; charset=UTF-8',
-                ),
-            )
-        );
-    }
+		wp_remote_post(
+			$this->api_url,
+			array(
+				'method'      => 'POST',
+				'timeout'     => 8,
+				'redirection' => 3,
+				'blocking'    => ( 'deactivated' === $status ),
+				'sslverify'   => true,
+				'body'        => $payload,
+				'headers'     => array(
+					'Content-Type' => 'application/x-www-form-urlencoded; charset=UTF-8',
+				),
+			)
+		);
+	}
 
-    /**
-     * On plugin deactivation: send status=deactivated if opted in, then clear cron.
-     */
-    public function on_deactivate() {
-        if ( $this->is_opted_in() ) {
-            $this->send_telemetry_payload( 'deactivated', true );
-        }
+	/**
+	 * On plugin activation: if still opted in, reschedule cron and ping active.
+	 */
+	public function on_activate() {
+		if ( ! $this->is_opted_in() ) {
+			return;
+		}
 
-        $this->clear_cron();
-    }
+		$this->schedule_cron();
+		$this->send_telemetry_payload( 'active' );
+	}
+
+	/**
+	 * On plugin deactivation: send status=deactivated if opted in, then clear cron.
+	 */
+	public function on_deactivate() {
+		if ( $this->is_opted_in() ) {
+			$this->send_telemetry_payload( 'deactivated', true );
+		}
+
+		$this->clear_cron();
+	}
 
 	/**
 	 * Checkbox on Invoice Settings.

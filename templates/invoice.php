@@ -67,7 +67,8 @@ $accent_color       = ! empty( $invoice['accent_color'] ) ? sanitize_hex_color( 
 	// and gated behind the unfiltered_html capability there. Stripped of any
 	// tags again here, at the point of use, as a second, late-escaping layer.
 $safe_custom_css = $is_custom_template ? wp_strip_all_tags( (string) $custom_css ) : '';
-wp_add_inline_style( 'wcdi-invoice-viewer', $accent_overrides . $safe_custom_css );
+$noto_css = WCDI_Invoice_Manager::get_noto_sans_font_face_css();
+	wp_add_inline_style( 'wcdi-invoice-viewer', $noto_css . $accent_overrides . $safe_custom_css );
 wp_print_styles( 'wcdi-invoice-viewer' );
 ?>
 </head>

@@ -135,6 +135,7 @@ class WCDI_Settings {
 			'allow_remote_pdf_assets'   => 'no',
 			'enable_packing_slip'       => 'yes',
 			'enable_email_attachment'   => 'no',
+			'email_attach_invoice_completed' => 'no',
 			'email_attachment_types'    => array(),
 			'email_attach_packing_slip' => 'no',
 		);
@@ -226,6 +227,7 @@ class WCDI_Settings {
 		$output['allow_remote_pdf_assets']  = isset( $input['allow_remote_pdf_assets'] ) && 'yes' === wp_unslash( $input['allow_remote_pdf_assets'] ) ? 'yes' : 'no';
 		$output['enable_packing_slip']      = isset( $input['enable_packing_slip'] ) && 'yes' === wp_unslash( $input['enable_packing_slip'] ) ? 'yes' : 'no';
 		$output['enable_email_attachment']  = isset( $input['enable_email_attachment'] ) && 'yes' === wp_unslash( $input['enable_email_attachment'] ) ? 'yes' : 'no';
+		$output['email_attach_invoice_completed'] = isset( $input['email_attach_invoice_completed'] ) && 'yes' === wp_unslash( $input['email_attach_invoice_completed'] ) ? 'yes' : 'no';
 		$output['email_attach_packing_slip'] = isset( $input['email_attach_packing_slip'] ) && 'yes' === wp_unslash( $input['email_attach_packing_slip'] ) ? 'yes' : 'no';
 
 		// email_attachment_types is validated against the Pro add-on's email type list when active.
@@ -782,6 +784,41 @@ class WCDI_Settings {
 							</table>
 						</div>
 
+						<div class="wcdi-card">
+							<h2 class="wcdi-card-title"><span class="dashicons dashicons-clipboard"></span><?php esc_html_e( 'Packing Slip', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></h2>
+							<table class="form-table" role="presentation">
+								<tbody>
+									<tr>
+										<th scope="row"><label for="wcdi_enable_packing_slip"><?php esc_html_e( 'Enable Packing Slips', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
+										<td>
+											<label class="wcdi-toggle-label" for="wcdi_enable_packing_slip">
+												<input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[enable_packing_slip]" id="wcdi_enable_packing_slip" type="checkbox" value="yes" <?php checked( $settings['enable_packing_slip'] ?? 'yes', 'yes' ); ?>>
+												<?php esc_html_e( 'Show packing slip buttons on admin order screens.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+											</label>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+						<div class="wcdi-card">
+							<h2 class="wcdi-card-title"><span class="dashicons dashicons-email-alt"></span><?php esc_html_e( 'Email Attachment', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></h2>
+							<table class="form-table" role="presentation">
+								<tbody>
+									<tr>
+										<th scope="row"><label for="wcdi_email_attach_invoice_completed"><?php esc_html_e( 'Attach Invoice to Completed Email', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
+										<td>
+											<label class="wcdi-toggle-label" for="wcdi_email_attach_invoice_completed">
+												<input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[email_attach_invoice_completed]" id="wcdi_email_attach_invoice_completed" type="checkbox" value="yes" <?php checked( $settings['email_attach_invoice_completed'] ?? 'no', 'yes' ); ?>>
+												<?php esc_html_e( 'Automatically attach the invoice PDF to the customer Completed Order email.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+											</label>
+											<p class="description"><?php esc_html_e( 'Other email types and packing slip attachments are available in the Pro add-on.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
 						<?php
 						/**
 						 * Fires between the free plugin's cards so the Pro add-on can render
@@ -902,12 +939,17 @@ class WCDI_Settings {
 				array( __( 'Pre-designed templates', 'rakeshdhiman-invoice-manager-woocommerce' ), __( 'ready-made professional layouts', 'rakeshdhiman-invoice-manager-woocommerce' ), false, true ),
 				array( __( 'Browser PDF engine', 'rakeshdhiman-invoice-manager-woocommerce' ), __( 'Chrome/Edge headless, pixel-perfect', 'rakeshdhiman-invoice-manager-woocommerce' ), false, true ),
 			),
-			__( 'Pro — packing slips', 'rakeshdhiman-invoice-manager-woocommerce' ) => array(
-				array( __( 'Packing slip view &amp; print', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
-				array( __( 'Packing slip PDF download', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
+			__( 'Packing slips', 'rakeshdhiman-invoice-manager-woocommerce' ) => array(
+				array( __( 'Packing slip view &amp; print', 'rakeshdhiman-invoice-manager-woocommerce' ), '', true, true ),
+				array( __( 'Packing slip PDF download', 'rakeshdhiman-invoice-manager-woocommerce' ), '', true, true ),
+			),
+			__( 'Email', 'rakeshdhiman-invoice-manager-woocommerce' ) => array(
+				array( __( 'Attach invoice to Completed Order email', 'rakeshdhiman-invoice-manager-woocommerce' ), '', true, true ),
+				array( __( 'Attach invoice to any selected emails', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
+				array( __( 'Attach packing slip to admin emails', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
 			),
 			__( 'Pro — email &amp; bulk', 'rakeshdhiman-invoice-manager-woocommerce' ) => array(
-				array( __( 'Email PDF attachments', 'rakeshdhiman-invoice-manager-woocommerce' ), __( 'auto-attach invoice on order emails', 'rakeshdhiman-invoice-manager-woocommerce' ), false, true ),
+				array( __( 'Email PDF attachments (all types)', 'rakeshdhiman-invoice-manager-woocommerce' ), __( 'choose any admin/customer emails', 'rakeshdhiman-invoice-manager-woocommerce' ), false, true ),
 				array( __( 'Bulk print invoices', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
 				array( __( 'Bulk download invoice PDFs as ZIP', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
 				array( __( 'Bulk print packing slips', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),

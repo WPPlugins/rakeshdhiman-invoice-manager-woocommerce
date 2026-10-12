@@ -4,7 +4,7 @@ Tags: pdf invoice, invoice, woocommerce pdf invoice, packing slip, gst invoice
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://razorpay.me/@rakeshkumar5140
@@ -18,7 +18,7 @@ Looking for a free WooCommerce PDF Invoice plugin? PDF Invoice Document Manager 
 Use it as a practical invoice generator for WooCommerce orders. Create a clean Customer Invoice, Tax Invoice, GST Invoice, VAT invoice, ABN invoice, EIN invoice, or general
 PDF Invoice using flexible labels that match your business and country.
 
-The plugin includes PDF Download, Print Invoice, automatic invoice numbering, company branding, product code labels, bank details, notes, terms, signatures, customer invoice
+The plugin includes PDF Download, Print Invoice, Packing Slips (view, print, and PDF), optional invoice attachment on the Completed Order email, automatic invoice numbering, company branding, product code labels, bank details, notes, terms, signatures, customer invoice
 access, guest invoice links, WooCommerce HPOS support, and a live invoice preview from the WooCommerce admin.
 
 = Perfect For =
@@ -59,6 +59,12 @@ access, guest invoice links, WooCommerce HPOS support, and a live invoice previe
 * Allow guest invoice access through a valid WooCommerce order key.
 * Share secure, clickable invoice links directly through WhatsApp Web — no WhatsApp API required.
 * Show a friendly PDF error page if PDF generation fails.
+
+= Email Attachment (Free) =
+
+* Optionally attach the invoice PDF to the customer Completed Order email.
+* Enable or disable this from WooCommerce > Invoice Settings.
+* Other email types and packing slip email attachments are available in the Pro add-on.
 
 = Invoice Numbering =
 
@@ -134,7 +140,7 @@ access, guest invoice links, WooCommerce HPOS support, and a live invoice previe
 
 Need more advanced invoice workflows?
 
-Upgrade to [PDF Invoice Document Manager for WooCommerce Pro](https://payhip.com/b/xkn6B) to unlock custom invoice templates, browser-based PDF generation, Packing Slip tools, WooCommerce email PDF attachments, bulk invoice printing, and ZIP downloads.
+Upgrade to [PDF Invoice Document Manager for WooCommerce Pro](https://payhip.com/b/xkn6B) to unlock custom invoice templates, browser-based PDF generation, WooCommerce email PDF attachments, bulk invoice printing, and ZIP downloads.
 
 The Pro add-on requires the free WordPress.org plugin to be installed and active.
 
@@ -146,13 +152,6 @@ The Pro add-on requires the free WordPress.org plugin to be installed and active
 * Use invoice placeholders for order, billing, shipping, company, product, tax, total, note, and bank details.
 * Generate PDFs with a browser PDF engine using headless Chrome/Edge for modern custom templates.
 * Use Auto PDF mode so custom templates use the browser engine and the default invoice layout uses Dompdf.
-
-= Packing Slip Tools =
-
-* View and print Packing Slips from admin order screens.
-* Download Packing Slip PDFs.
-* Show shipping details, product names, SKUs, quantities, and packed checkboxes.
-* Keep Packing Slips price-free for fulfillment workflows.
 
 = WooCommerce Email Attachments =
 
@@ -171,7 +170,7 @@ The Pro add-on requires the free WordPress.org plugin to be installed and active
 
 The free plugin includes everything needed to generate professional WooCommerce PDF invoices.
 
-Upgrade to Pro if you need advanced automation, custom layouts, Packing Slip tools, email PDF attachments, and bulk invoice workflows.
+Upgrade to Pro if you need advanced automation, custom layouts, email PDF attachments, and bulk invoice workflows.
 
 = Included in Free =
 
@@ -179,6 +178,8 @@ Upgrade to Pro if you need advanced automation, custom layouts, Packing Slip too
 * Automatic Invoice Numbering.
 * Customer Invoice Downloads.
 * Print Invoice button.
+* Packing Slip view, print, and PDF download.
+* Attach invoice PDF to Completed Order email.
 * Company Branding.
 * GST / VAT / Tax ID label support.
 * HSN / SKU / product code column.
@@ -194,9 +195,8 @@ Upgrade to Pro if you need advanced automation, custom layouts, Packing Slip too
 * Custom Invoice Templates.
 * Pre-designed Templates.
 * Browser PDF Engine.
-* Packing Slip view and print.
-* Packing Slip PDF download.
-* WooCommerce Email PDF Attachments.
+* WooCommerce Email PDF Attachments (any selected email types).
+* Attach packing slip PDF to admin emails.
 * Bulk Invoice Printing.
 * Bulk PDF ZIP Downloads.
 * Bulk Packing Slip Printing.
@@ -224,6 +224,7 @@ Upgrade to Pro if you need advanced automation, custom layouts, Packing Slip too
 6. Notes & Terms section with automatic invoice numbering.
 7. Invoice numbering and plugin data management settings.
 8. Live invoice preview that updates as you customize invoice settings.
+9. Packing slips with shipping and product details.
 
 == Frequently Asked Questions ==
 
@@ -253,11 +254,11 @@ Yes. Enable the Logo Watermark option in WooCommerce > Invoice Settings and set 
 
 = Does the free plugin attach invoice PDFs to WooCommerce emails? =
 
-No. WooCommerce email PDF attachments are available in the Pro add-on.
+Yes, optionally. Enable "Attach Invoice to Completed Email" in WooCommerce > Invoice Settings to automatically attach the invoice PDF to the customer Completed Order email only. Attaching invoices to other email types, and attaching packing slips to admin emails, is available in the Pro add-on.
 
 = Does the free plugin include Packing Slip features? =
 
-No. Packing Slip view, print, PDF download, and bulk Packing Slip tools are Pro features.
+Yes. Packing Slip view, print, and PDF download are included in the free plugin. Bulk Packing Slip printing remains a Pro feature.
 
 = Can I create a GST Invoice with this plugin? =
 
@@ -335,6 +336,14 @@ No. Invoices are generated only when they are viewed or downloaded, helping keep
 Please use the WordPress.org support forum for this plugin.
 
 == Changelog ==
+
+= 2.1.1 =
+* Moved Packing Slip view, print, and PDF download from the Pro add-on into the free plugin.
+* Added Enable Packing Slips setting under Invoice settings.
+* Added optional setting to automatically attach the invoice PDF to the customer Completed Order email.
+* Free Completed-email attachment is skipped when Pro email attachments are enabled, to avoid duplicate PDFs.
+* Updated Free vs Pro comparison for Packing Slips and Completed-email attachment.
+* Bulk Packing Slip actions, multi-email invoice attachments, and packing-slip email attachment remain in the Pro add-on.
 
 = 2.1.0 =
 * Added **Invoice Date Format** setting under Invoice Numbering & Date — choose WordPress default or common formats (Y-m-d, d/m/Y, F j, Y, and more) for how the invoice date appears on invoices and PDFs.
@@ -459,6 +468,9 @@ Please use the WordPress.org support forum for this plugin.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.1.1 =
+Packing Slips (view, print, PDF) and optional invoice attachment on the customer Completed Order email are now included in the free plugin. Recommended update. Bulk packing-slip tools and full multi-email attachments remain in Pro.
 
 = 2.0.7 =
 Adds an optional logo watermark and fixes a duplicate-render issue affecting custom invoice templates. Recommended update.

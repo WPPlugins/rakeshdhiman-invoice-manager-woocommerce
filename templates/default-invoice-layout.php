@@ -118,21 +118,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</td>
 					<?php endif; ?>
 					<td class="wcdi-right"><?php echo esc_html( $product['quantity'] ); ?></td>
-					<td class="wcdi-right"><?php echo esc_html( $product['mrp'] ); ?></td>
-					<td class="wcdi-right"><?php echo esc_html( $product['rate'] ); ?></td>
+					<td class="wcdi-right"><?php WCDI_Invoice_Manager::print_money( $product['mrp'] ); ?></td>
+					<td class="wcdi-right"><?php WCDI_Invoice_Manager::print_money( $product['rate'] ); ?></td>
 					<td class="wcdi-right">
-						<?php echo esc_html( $product['discount'] ); ?>
+						<?php WCDI_Invoice_Manager::print_money( $product['discount'] ); ?>
 						<?php if ( ! empty( $product['discount_meta'] ) ) : ?>
 							<small><?php echo esc_html( $product['discount_meta'] ); ?></small>
 						<?php endif; ?>
 					</td>
 					<td class="wcdi-right">
-						<?php echo esc_html( $product['tax'] ); ?>
+						<?php WCDI_Invoice_Manager::print_money( $product['tax'] ); ?>
 						<?php if ( ! empty( $product['tax_meta'] ) ) : ?>
 							<small><?php echo esc_html( $product['tax_meta'] ); ?></small>
 						<?php endif; ?>
 					</td>
-					<td class="wcdi-right"><?php echo esc_html( $product['amount'] ); ?></td>
+					<td class="wcdi-right"><?php WCDI_Invoice_Manager::print_money( $product['amount'] ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 		</tbody>
@@ -150,25 +150,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<tbody>
 							<tr>
 								<td><?php esc_html_e( 'Taxable Amount', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></td>
-								<td><?php echo esc_html( $invoice['taxable_amount'] ); ?></td>
+								<td><?php WCDI_Invoice_Manager::print_money( $invoice['taxable_amount'] ); ?></td>
 							</tr>
 							<?php foreach ( $invoice['tax_rows'] as $tax_row ) : ?>
 								<tr>
 									<td><?php echo esc_html( $tax_row['label'] ); ?></td>
-									<td><?php echo esc_html( $tax_row['amount'] ); ?></td>
+									<td><?php WCDI_Invoice_Manager::print_money( $tax_row['amount'] ); ?></td>
 								</tr>
 							<?php endforeach; ?>
 							<tr>
 								<td><?php esc_html_e( 'Delivery Charge', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></td>
-								<td><?php echo esc_html( $invoice['shipping_amount'] ); ?></td>
+								<td><?php WCDI_Invoice_Manager::print_money( $invoice['shipping_amount'] ); ?></td>
 							</tr>
 							<tr class="wcdi-total-payable">
 								<td><?php esc_html_e( 'Total Payable', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></td>
-								<td><?php echo esc_html( $invoice['total_payable'] ); ?></td>
+								<td><?php WCDI_Invoice_Manager::print_money( $invoice['total_payable'] ); ?></td>
 							</tr>
 							<tr>
 								<td><?php esc_html_e( 'Received', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></td>
-								<td><?php echo esc_html( $invoice['received_amount'] ); ?></td>
+								<td><?php WCDI_Invoice_Manager::print_money( $invoice['received_amount'] ); ?></td>
 							</tr>
 						</tbody>
 					</table>
@@ -205,7 +205,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 				<td class="wcdi-footer-cell wcdi-due">
 					<div class="wcdi-due-label"><?php esc_html_e( 'Due Amount', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></div>
-					<div class="wcdi-due-amount"><?php echo esc_html( $invoice['due_amount'] ); ?></div>
+					<div class="wcdi-due-amount"><?php WCDI_Invoice_Manager::print_money( $invoice['due_amount'] ); ?></div>
 				</td>
 			</tr>
 		</tbody>

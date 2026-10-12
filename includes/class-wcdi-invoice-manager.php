@@ -1077,11 +1077,11 @@ class WCDI_Invoice_Manager {
 			'{{currency_symbol}}'         => esc_html( $invoice['currency_symbol'] ?? '' ),
 			'{{company_initials}}'        => esc_html( $invoice['company_initials'] ?? '' ),
 			'{{accent_color}}'            => esc_html( $invoice['accent_color'] ?? '' ),
-			'{{taxable_amount}}'          => esc_html( $invoice['taxable_amount'] ?? '' ),
-			'{{shipping_amount}}'         => esc_html( $invoice['shipping_amount'] ?? '' ),
-			'{{total_payable}}'           => esc_html( $invoice['total_payable'] ?? '' ),
-			'{{received_amount}}'         => esc_html( $invoice['received_amount'] ?? '' ),
-			'{{due_amount}}'              => esc_html( $invoice['due_amount'] ?? '' ),
+			'{{taxable_amount}}'          => self::sanitize_money_html( $invoice['taxable_amount'] ?? '' ),
+			'{{shipping_amount}}'         => self::sanitize_money_html( $invoice['shipping_amount'] ?? '' ),
+			'{{total_payable}}'           => self::sanitize_money_html( $invoice['total_payable'] ?? '' ),
+			'{{received_amount}}'         => self::sanitize_money_html( $invoice['received_amount'] ?? '' ),
+			'{{due_amount}}'              => self::sanitize_money_html( $invoice['due_amount'] ?? '' ),
 			'{{total_words}}'             => esc_html( $invoice['total_words'] ?? '' ),
 			'{{total_quantity}}'          => esc_html( $invoice['total_quantity'] ?? '' ),
 			'{{notes}}'                   => esc_html( $invoice['notes'] ?? '' ),
@@ -1155,24 +1155,24 @@ protected static function render_products_rows_html( $products, $show_hsn_column
 			$html .= '<td class="wcdi-right">' . esc_html( ! empty( $product['hsn'] ) ? $product['hsn'] : '-' ) . '</td>';
 		}
 
-		$html .= '<td class="wcdi-right">' . esc_html( $product['quantity'] ?? '' ) . '</td>';
-		$html .= '<td class="wcdi-right">' . esc_html( $product['mrp'] ?? '' ) . '</td>';
-		$html .= '<td class="wcdi-right">' . esc_html( $product['rate'] ?? '' ) . '</td>';
-		$html .= '<td class="wcdi-right">' . esc_html( $product['discount'] ?? '' );
+		$html .= '<td class="wcdi-right">' . self::sanitize_money_html( $product['quantity'] ?? '' ) . '</td>';
+		$html .= '<td class="wcdi-right">' . self::sanitize_money_html( $product['mrp'] ?? '' ) . '</td>';
+		$html .= '<td class="wcdi-right">' . self::sanitize_money_html( $product['rate'] ?? '' ) . '</td>';
+		$html .= '<td class="wcdi-right">' . self::sanitize_money_html( $product['discount'] ?? '' );
 
 		if ( ! empty( $product['discount_meta'] ) ) {
 			$html .= ' <small>' . esc_html( $product['discount_meta'] ) . '</small>';
 		}
 
 		$html .= '</td>';
-		$html .= '<td class="wcdi-right">' . esc_html( $product['tax'] ?? '' );
+		$html .= '<td class="wcdi-right">' . self::sanitize_money_html( $product['tax'] ?? '' );
 
 		if ( ! empty( $product['tax_meta'] ) ) {
 			$html .= ' <small>' . esc_html( $product['tax_meta'] ) . '</small>';
 		}
 
 		$html .= '</td>';
-		$html .= '<td class="wcdi-right">' . esc_html( $product['amount'] ?? '' ) . '</td>';
+		$html .= '<td class="wcdi-right">' . self::sanitize_money_html( $product['amount'] ?? '' ) . '</td>';
 		$html .= '</tr>';
 	}
 
@@ -1211,7 +1211,7 @@ protected static function render_tax_rows_html( $tax_rows ) {
 		$html .= sprintf(
 			'<tr class="wcdi-tax-row"><td>%1$s</td><td align="right">%2$s</td></tr>',
 			esc_html( $tax_row['label'] ?? '' ),
-			esc_html( $tax_row['amount'] ?? '' )
+			self::sanitize_money_html( $tax_row['amount'] ?? '' )
 		);
 	}
 
@@ -1436,11 +1436,97 @@ protected static function fallback_mrp_total( $product, $qty ) {
 	return $fallback * $qty;
 }
 
-protected static function format_money( $amount, $currency ) {
-	return html_entity_decode( wp_strip_all_tags( wc_price( $amount, array( 'currency' => $currency ) ) ), ENT_QUOTES, 'UTF-8' );
-}
+/**
+	 * Format a money amount for invoice display/PDF.
+	 *
+	 * Returns HTML so the currency symbol can use Noto Sans (for glyphs
+	 * missing from DejaVu Sans, e.g. Indian Rupee) without changing the
+	 * document-wide default font.
+	 *
+	 * @param float  $amount   Amount.
+	 * @param string $currency Currency code.
+	 * @return string HTML safe to print via print_money().
+	 */
+	protected static function format_money( $amount, $currency ) {
+		$text = html_entity_decode(
+			wp_strip_all_tags( wc_price( (float) $amount, array( 'currency' => $currency ) ) ),
+			ENT_QUOTES | ENT_HTML5,
+			'UTF-8'
+		);
+		// Normalize non-breaking spaces from wc_price().
+		$text = str_replace( "\xC2\xA0", ' ', $text );
 
-protected static function format_quantity( $qty, $with_unit = true ) {
+		$symbol = html_entity_decode(
+			(string) get_woocommerce_currency_symbol( $currency ),
+			ENT_QUOTES | ENT_HTML5,
+			'UTF-8'
+		);
+
+		if ( '' === $symbol || false === strpos( $text, $symbol ) ) {
+			return esc_html( $text );
+		}
+
+		// font-weight:normal so totals (font-weight:700) do not fall back to
+		// DejaVu Bold, which lacks ₹. Digits stay on the parent face/weight.
+		$styled = '<span class="woocommerce-Price-currencySymbol" style="font-family:\'Noto Sans\', \'DejaVu Sans\', sans-serif;font-weight:normal;">'
+			. esc_html( $symbol )
+			. '</span>';
+
+		// Replace only the first occurrence of the symbol.
+		$pos = strpos( $text, $symbol );
+		$out = substr( $text, 0, $pos ) . $styled . substr( $text, $pos + strlen( $symbol ) );
+
+		return $out;
+	}
+
+	/**
+	 * Echo a format_money() value with only the currency span allowed.
+	 *
+	 * @param string $html Money HTML from format_money().
+	 */
+	public static function print_money( $html ) {
+		echo wp_kses(
+			(string) $html,
+			array(
+				'span' => array(
+					'class' => true,
+					'style' => true,
+				),
+			)
+		);
+	}
+
+	/**
+	 * CSS @font-face rules for Noto Sans (PDF + print HTML).
+	 *
+	 * Uses the plugin URL so Dompdf can load TTFs via http(s) with
+	 * isRemoteEnabled. Body/default font stays DejaVu Sans.
+	 *
+	 * @return string
+	 */
+	public static function get_noto_sans_font_face_css() {
+		$regular = WCDI_PATH . 'assets/fonts/NotoSans-Regular.ttf';
+		$bold    = WCDI_PATH . 'assets/fonts/NotoSans-Bold.ttf';
+
+		if ( ! is_readable( $regular ) ) {
+			return '';
+		}
+
+		$regular_url = WCDI_URL . 'assets/fonts/NotoSans-Regular.ttf';
+		$css         = '@font-face{font-family:\'Noto Sans\';font-style:normal;font-weight:normal;src:url(\'' . esc_url( $regular_url ) . '\') format(\'truetype\');}';
+
+		if ( is_readable( $bold ) ) {
+			$bold_url = WCDI_URL . 'assets/fonts/NotoSans-Bold.ttf';
+			$css     .= '@font-face{font-family:\'Noto Sans\';font-style:normal;font-weight:bold;src:url(\'' . esc_url( $bold_url ) . '\') format(\'truetype\');}';
+		}
+
+		// Force currency symbol onto Noto Regular even inside bold totals cells.
+		$css .= '.woocommerce-Price-currencySymbol{font-family:\'Noto Sans\',\'DejaVu Sans\',sans-serif;font-weight:normal !important;}';
+
+		return $css;
+	}
+
+	protected static function format_quantity( $qty, $with_unit = true ) {
 	$formatted = fmod( $qty, 1 ) === 0.0 ? number_format_i18n( $qty, 0 ) : wc_format_decimal( $qty, 2 );
 
 	if ( $with_unit ) {
@@ -2023,6 +2109,24 @@ protected static function get_initials( $company_name ) {
 		return ! empty( $orders ) && $orders[0] instanceof WC_Order
 			? $orders[0]
 			: null;
+	}
+
+	/**
+	 * Allow only the currency-symbol span from format_money().
+	 *
+	 * @param string $html Money HTML from format_money().
+	 * @return string
+	 */
+	public static function sanitize_money_html( $html ) {
+		return wp_kses(
+			(string) $html,
+			array(
+				'span' => array(
+					'class' => true,
+					'style' => true,
+				),
+			)
+		);
 	}
 
 }

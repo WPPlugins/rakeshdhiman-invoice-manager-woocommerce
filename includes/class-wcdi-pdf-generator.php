@@ -69,6 +69,9 @@ class WCDI_PDF_Generator {
 			$html = self::preprocess_html_for_dompdf( $html );
 		}
 
+		// Ensure Noto Sans @font-face is present for currency glyphs (e.g. ₹).
+		$html = self::inject_noto_sans_font_face( $html );
+
 		$dompdf = self::create_dompdf();
 		$dompdf->loadHtml( $html, 'UTF-8' );
 		$dompdf->setPaper( $paper, $orientation );
@@ -460,9 +463,121 @@ class WCDI_PDF_Generator {
 		$options->set( 'dpi', 96 );
 		$options->set( 'isPhpEnabled', false );
 
+		// Allow Dompdf to read local Noto Sans TTFs under the plugin directory.
+		$chroot = array( WCDI_PATH );
+		if ( defined( 'ABSPATH' ) ) {
+			$chroot[] = ABSPATH;
+		}
+		if ( defined( 'WP_CONTENT_DIR' ) ) {
+			$chroot[] = WP_CONTENT_DIR;
+		}
+		$options->set( 'chroot', $chroot );
+
+		// Writable font cache so registerFont() can store .ufm metrics.
+		$font_cache = trailingslashit( self::get_temp_dir() ) . 'fonts';
+		if ( ! is_dir( $font_cache ) ) {
+			wp_mkdir_p( $font_cache );
+		}
+		if ( is_dir( $font_cache ) ) {
+			$options->set( 'fontDir', $font_cache );
+			$options->set( 'fontCache', $font_cache );
+		}
+
 		return new \Dompdf\Dompdf( $options );
 	}
 
+	/**
+	 * Inject Noto Sans @font-face into PDF HTML when missing.
+	 *
+	 * @param string $html Full HTML document.
+	 * @return string
+	 */
+	protected static function inject_noto_sans_font_face( $html ) {
+		if ( ! is_string( $html ) || '' === $html ) {
+			return $html;
+		}
+		if ( false !== stripos( $html, 'Noto Sans' ) && false !== stripos( $html, '@font-face' ) ) {
+			return $html;
+		}
+		if ( ! class_exists( 'WCDI_Invoice_Manager' ) ) {
+			return $html;
+		}
+		$css = WCDI_Invoice_Manager::get_noto_sans_font_face_css();
+		if ( '' === $css ) {
+			return $html;
+		}
+		$style = '<style type="text/css">' . $css . '</style>';
+		if ( preg_match( '/<head[^>]*>/i', $html ) ) {
+			return preg_replace( '/<head[^>]*>/i', '$0' . $style, $html, 1 );
+		}
+		return $style . $html;
+	}
+
+	/**
+	 * Register Noto Sans with Dompdf FontMetrics so @font-face resolves in PDF.
+	 *
+	 * @param \Dompdf\Dompdf $dompdf Dompdf instance.
+	 */
+	protected static function register_noto_sans_fonts( $dompdf ) {
+		if ( ! is_object( $dompdf ) || ! method_exists( $dompdf, 'getFontMetrics' ) ) {
+			return;
+		}
+
+		$regular = WCDI_PATH . 'assets/fonts/NotoSans-Regular.ttf';
+		$bold    = WCDI_PATH . 'assets/fonts/NotoSans-Bold.ttf';
+
+		if ( ! is_readable( $regular ) ) {
+			return;
+		}
+
+		$metrics = $dompdf->getFontMetrics();
+
+		$to_file_url = static function ( $path ) {
+			$real = realpath( $path );
+			if ( false === $real ) {
+				$real = $path;
+			}
+			$real = str_replace( '\\', '/', $real );
+			// Windows: file:///C:/path
+			if ( preg_match( '/^[A-Za-z]:\//', $real ) ) {
+				return 'file:///' . $real;
+			}
+			if ( 0 !== strpos( $real, '/' ) ) {
+				$real = '/' . $real;
+			}
+			return 'file://' . $real;
+		};
+
+		try {
+			$metrics->registerFont(
+				array(
+					'family' => 'Noto Sans',
+					'style'  => 'normal',
+					'weight' => 'normal',
+				),
+				$to_file_url( $regular )
+			);
+			if ( is_readable( $bold ) ) {
+				$metrics->registerFont(
+					array(
+						'family' => 'Noto Sans',
+						'style'  => 'normal',
+						'weight' => 'bold',
+					),
+					$to_file_url( $bold )
+				);
+			}
+		} catch ( \Exception $e ) {
+			if ( function_exists( 'wc_get_logger' ) ) {
+				wc_get_logger()->warning(
+					'Noto Sans font registration failed: ' . $e->getMessage(),
+					array( 'source' => 'rakeshdhiman-invoice-manager-woocommerce' )
+				);
+			}
+		}
+	}
+
+	
 	protected static function pdf_error_from_exception( \Exception $exception ) {
 		if ( function_exists( 'wc_get_logger' ) ) {
 			wc_get_logger()->error(
