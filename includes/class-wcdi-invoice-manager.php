@@ -31,7 +31,7 @@ class WCDI_Invoice_Manager {
 
 			add_meta_box(
 				'wcdi_invoice_box',
-				__( 'Invoice & Documents', 'rakeshdhiman-invoice-manager-woocommerce' ),
+				__( 'Invoice / Packing', 'rakeshdhiman-invoice-manager-woocommerce' ),
 				array( __CLASS__, 'render_admin_button' ),
 				$screen,
 				'side',
@@ -460,15 +460,36 @@ class WCDI_Invoice_Manager {
 }
 
 	public static function render_hsn_field() {
-		echo '<div class="options_group">';
+	$settings = class_exists( 'WCDI_Settings' ) ? WCDI_Settings::get_settings() : array();
+	$label    = trim( (string) ( $settings['hsn_label'] ?? '' ) );
+
+	if ( '' === $label ) {
+			$label = __( 'HSN', 'rakeshdhiman-invoice-manager-woocommerce' );
+	}
+
+	echo '<div class="options_group">';
 		woocommerce_wp_text_input(
 			array(
 				'id'          => '_wcdi_hsn_code',
-				'label'       => __( 'HSN Code', 'rakeshdhiman-invoice-manager-woocommerce' ),
-				'description' => __( 'Used on the invoice product table.', 'rakeshdhiman-invoice-manager-woocommerce' ),
+				'label'       => $label,
+				'description' => sprintf(
+					/* translators: %s: column label from Invoice Settings, such as HSN or SAC. */
+					__( 'Used as the %s value on the invoice product table.', 'rakeshdhiman-invoice-manager-woocommerce' ),
+					$label
+				),
 				'desc_tip'    => true,
 			)
 		);
+
+		woocommerce_wp_text_input(
+			array(
+				'id'          => '_wcdi_qty_unit',
+				'label'       => __( 'Quantity unit', 'rakeshdhiman-invoice-manager-woocommerce' ),
+				'description' => __( 'Optional. Example: Kg, Box, Hour. Leave empty to use the default from Invoice Settings.', 'rakeshdhiman-invoice-manager-woocommerce' ),
+				'desc_tip'    => true,
+			)
+		); 
+
 		echo '</div>';
 	}
 
@@ -487,6 +508,11 @@ class WCDI_Invoice_Manager {
 		if ( isset( $_POST['_wcdi_hsn_code'] ) ) {
 			update_post_meta( $product_id, '_wcdi_hsn_code', sanitize_text_field( wp_unslash( $_POST['_wcdi_hsn_code'] ) ) );
 		}
+        
+		if ( isset( $_POST['_wcdi_qty_unit'] ) ) {
+			update_post_meta( $product_id, '_wcdi_qty_unit', sanitize_text_field( wp_unslash( $_POST['_wcdi_qty_unit'] ) ) );
+		}
+
 	}
 
 	public static function get_invoice_url( WC_Order $order, $context = 'customer' ) {
@@ -641,7 +667,8 @@ class WCDI_Invoice_Manager {
 			$custom_css   = '';
 		}
 
-		return self::build_preview_html( $invoice_body, $invoice, $is_custom_template, $custom_css );
+		//return self::build_preview_html( $invoice_body, $invoice, $is_custom_template, $custom_css );
+		return self::build_preview_html( $invoice_body, $invoice, $is_custom_template, $custom_css, true );
 	}
 
 	/**
@@ -664,8 +691,8 @@ class WCDI_Invoice_Manager {
 	 * @param bool  $with_unit Include unit suffix.
 	 * @return string
 	 */
-	public static function format_quantity_static( $qty, $with_unit = true ) {
-		return self::format_quantity( $qty, $with_unit );
+	public static function format_quantity_static( $qty, $with_unit = true, $unit = '' ) {
+		return self::format_quantity( $qty, $with_unit, $unit );
 	}
 
 	/**
@@ -879,7 +906,7 @@ class WCDI_Invoice_Manager {
 				'name'     => $item->get_name(),
 				'sku'      => $product ? $product->get_sku() : '',
 				'hsn'      => self::get_hsn_code( $product ),
-				'quantity' => self::format_quantity( $qty ),
+				'quantity' => self::format_quantity( $qty, true, self::get_quantity_unit( $product ) ),
 
 				/*
 				|--------------------------------------------------------------------------
@@ -1526,15 +1553,49 @@ protected static function fallback_mrp_total( $product, $qty ) {
 		return $css;
 	}
 
-	protected static function format_quantity( $qty, $with_unit = true ) {
-	$formatted = fmod( $qty, 1 ) === 0.0 ? number_format_i18n( $qty, 0 ) : wc_format_decimal( $qty, 2 );
+public static function get_quantity_unit( $product ) {
+	$settings = class_exists( 'WCDI_Settings' ) ? WCDI_Settings::get_settings() : array();
+	$default  = trim( (string) ( $settings['quantity_unit'] ?? 'Pcs' ) );
 
-	if ( $with_unit ) {
-		/* translators: %s: formatted quantity number */
-		return sprintf( __( '%s Pcs', 'rakeshdhiman-invoice-manager-woocommerce' ), $formatted );
+	if ( '' === $default ) {
+		$default = 'Pcs';
 	}
 
-	return $formatted;
+	if ( ! $product instanceof WC_Product ) {
+		return $default;
+	}
+
+	$unit = trim( (string) $product->get_meta( '_wcdi_qty_unit', true ) );
+
+	if ( '' === $unit && $product->is_type( 'variation' ) ) {
+		$parent = wc_get_product( $product->get_parent_id() );
+		if ( $parent instanceof WC_Product ) {
+			$unit = trim( (string) $parent->get_meta( '_wcdi_qty_unit', true ) );
+		}
+	}
+
+	return '' !== $unit ? $unit : $default;
+}
+
+protected static function format_quantity( $qty, $with_unit = true, $unit = '' ) {
+	$formatted = fmod( (float) $qty, 1 ) === 0.0 ? number_format_i18n( $qty, 0 ) : wc_format_decimal( $qty, 2 );
+
+	if ( ! $with_unit ) {
+		return $formatted;
+	}
+
+	$unit = trim( (string) $unit );
+
+	if ( '' === $unit ) {
+		return $formatted;
+	}
+
+	return sprintf(
+		/* translators: 1: formatted quantity number, 2: unit label such as Pcs or Kg. */
+		__( '%1$s %2$s', 'rakeshdhiman-invoice-manager-woocommerce' ),
+		$formatted,
+		$unit
+	);
 }
 
 protected static function is_cash_on_delivery_order( WC_Order $order ) {
@@ -1894,7 +1955,7 @@ protected static function get_initials( $company_name ) {
 	 * just captures wp_print_styles()'s output via output buffering and
 	 * inlines it into the generated document itself.
 	 */
-	protected static function build_preview_html( $invoice_body, $invoice, $is_custom_template, $custom_css ) {
+	protected static function build_preview_html( $invoice_body, $invoice, $is_custom_template, $custom_css, $for_pdf = false ) {
 		$accent_color    = ! empty( $invoice['accent_color'] ) ? sanitize_hex_color( $invoice['accent_color'] ) : '';
 		// $wcdi_text_color = ! empty( $invoice['accent_color'] ) ? '#fff' : '#000';
 		$wcdi_text_color = ( ! empty( $accent_color ) && ! in_array( strtolower( $accent_color ), array( '#fff', '#ffffff' ), true ) )
@@ -1997,6 +2058,22 @@ protected static function get_initials( $company_name ) {
 		' . $accent_overrides . '
 		' . $dompdf_base_styles . '
 		' . $safe_custom_css;
+
+		if ( $for_pdf ) {
+			$preview_css .= '
+			@page { margin: 0; }
+			body { margin: 0; background: #fff; }
+			.wcdi-toolbar { display: none; }
+			.wcdi-page,
+			.wcdi-custom-page {
+				margin: 0;
+				padding: 36px 40px 32px;
+				box-shadow: none;
+				max-width: none;
+				min-height: 0;
+			}
+			';
+		}
 
 		wp_add_inline_style( 'wcdi-preview-base', $preview_css );
 		wp_enqueue_style( 'wcdi-preview-base' );

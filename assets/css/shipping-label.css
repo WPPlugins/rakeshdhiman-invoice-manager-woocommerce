@@ -1,0 +1,248 @@
+* {
+	box-sizing: border-box;
+}
+
+@page {
+	size: 4in 6in;
+	margin: 0;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	background: #ececec;
+	color: #222;
+	font-family: "DejaVu Sans", "Segoe UI", Arial, sans-serif;
+	font-size: 13px;
+}
+
+/* Same toolbar/button pattern as invoice viewer */
+.wcdi-toolbar,
+.wcdi-label-toolbar {
+	width: 100%;
+	max-width: 4in;
+	margin: 24px auto 0;
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.wcdi-btn {
+	border: 0;
+	border-radius: 999px;
+	padding: 10px 16px;
+	background: var(--wcdi-accent, #5b2c8d);
+	color: #fff;
+	font-family: "DejaVu Sans", "Segoe UI", Arial, sans-serif;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+}
+
+.wcdi-btn:hover {
+	opacity: 0.92;
+}
+
+.wcdi-label-note {
+	width: 4in;
+	margin: 10px auto 0;
+	padding: 0 6px;
+	color: #555;
+	font-family: "DejaVu Sans", "Segoe UI", Arial, sans-serif;
+	font-size: 12px;
+	line-height: 1.45;
+	text-align: center;
+}
+
+/* 4×6 label sheet */
+.wcdi-shipping-label {
+	display: flex;
+	flex-direction: column;
+	width: 4in;
+	height: 6in;
+	min-height: 6in;
+	max-height: 6in;
+	margin: 20px auto 30px;
+	padding: 0.18in;
+	background: #fff;
+	box-shadow: 0 2px 16px rgba(0, 0, 0, 0.13);
+	overflow: hidden;
+}
+
+.wcdi-sl-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 0.1in;
+	padding: 0.08in 0.1in;
+	background: var(--wcdi-accent, #5b2c8d);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+}
+
+.wcdi-sl-order-chip {
+	letter-spacing: 0;
+	font-weight: 700;
+}
+
+.wcdi-sl-zone-label {
+	margin-bottom: 4px;
+	color: #555;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+}
+
+.wcdi-sl-zone-label-lg {
+	margin: 0;
+	padding: 0.06in 0.08in;
+	background: var(--wcdi-accent, #5b2c8d);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+}
+
+.wcdi-sl-top {
+	display: flex;
+	gap: 0.1in;
+	margin-bottom: 0.1in;
+}
+
+.wcdi-sl-from,
+.wcdi-sl-ref {
+	border: 1.5px solid var(--wcdi-accent, #5b2c8d);
+	padding: 0.08in;
+}
+
+.wcdi-sl-from {
+	flex: 1 1 62%;
+	color: #333;
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.wcdi-sl-from strong {
+	display: block;
+	margin-bottom: 2px;
+	color: #222;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.wcdi-sl-from p {
+	margin: 0;
+	color: #333;
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.wcdi-sl-ref {
+	flex: 0 0 34%;
+	text-align: center;
+}
+
+.wcdi-sl-ref-num {
+	color: #222;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.wcdi-sl-method {
+	margin: 6px 0 0;
+	color: #555;
+	font-size: 11px;
+	line-height: 1.3;
+}
+
+.wcdi-sl-to {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 2.5in;
+	border: 2px solid var(--wcdi-accent, #5b2c8d);
+	overflow: hidden;
+}
+
+.wcdi-sl-to-body {
+	padding: 0.12in;
+}
+
+.wcdi-sl-name {
+	margin: 0 0 6px;
+	color: #222;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.wcdi-sl-company {
+	margin: 0 0 6px;
+	color: #222;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.wcdi-sl-address p {
+	margin: 0;
+	color: #222;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.45;
+}
+
+.wcdi-sl-phone {
+	margin: 10px 0 0;
+	color: #333;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.wcdi-sl-barcode {
+	margin-top: 0.1in;
+	padding-top: 0.08in;
+	border-top: 2px solid var(--wcdi-accent, #5b2c8d);
+	text-align: center;
+}
+
+.wcdi-barcode-svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 0 auto;
+}
+
+@media print {
+	html,
+	body {
+		width: 4in;
+		height: 6in;
+		background: #fff !important;
+	}
+
+	.wcdi-toolbar,
+	.wcdi-label-toolbar,
+	.wcdi-label-note {
+		display: none !important;
+	}
+
+	.wcdi-shipping-label {
+		width: 4in;
+		height: 6in;
+		min-height: 6in;
+		max-height: 6in;
+		margin: 0;
+		box-shadow: none;
+		page-break-after: always;
+		page-break-inside: avoid;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+}

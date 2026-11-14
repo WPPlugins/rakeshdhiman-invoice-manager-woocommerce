@@ -294,7 +294,11 @@ public static function enqueue_orders_list_assets( $hook ) {
 			$products[] = array(
 				'name'     => $item->get_name(),
 				'sku'      => $sku,
-				'quantity' => WCDI_Invoice_Manager::format_quantity_static( $qty ),
+				'quantity' => WCDI_Invoice_Manager::format_quantity_static(
+				$qty,
+				true,
+				WCDI_Invoice_Manager::get_quantity_unit( $product )
+			),
 			);
 		}
 

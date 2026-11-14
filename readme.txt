@@ -1,25 +1,23 @@
 === PDF Invoice Document Manager for WooCommerce ===
 Contributors: rakeshdhiman
-Tags: pdf invoice, invoice, woocommerce pdf invoice, packing slip, gst invoice
+Tags: pdf invoice, woocommerce invoice, packing slip, shipping label, gst invoice
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://razorpay.me/@rakeshkumar5140
 
-Generate WooCommerce PDF invoices with automatic invoice numbering, GST/VAT support, customer downloads, branding, and printing.
+WooCommerce PDF invoice plugin to generate, download, print, and manage professional PDF invoices and packing slips for store orders.
 
 == Description ==
 
 Looking for a free WooCommerce PDF Invoice plugin? PDF Invoice Document Manager for WooCommerce helps you generate professional PDF invoices, print invoices, manage automatic invoice numbers, add GST/VAT details, and let customers download invoices directly from their account—without subscriptions or third-party services.
 
-Use it as a practical invoice generator for WooCommerce orders. Create a clean Customer Invoice, Tax Invoice, GST Invoice, VAT invoice, ABN invoice, EIN invoice, or general
-PDF Invoice using flexible labels that match your business and country.
+Use it as a practical invoice generator for WooCommerce orders. Create a clean Customer Invoice, Tax Invoice, GST Invoice, VAT invoice, ABN invoice, EIN invoice, or general PDF Invoice using flexible labels that match your business and country.
 
-The plugin includes PDF Download, Print Invoice, Packing Slips (view, print, and PDF), optional invoice attachment on the Completed Order email, automatic invoice numbering, company branding, product code labels, bank details, notes, terms, signatures, customer invoice
-access, guest invoice links, WooCommerce HPOS support, and a live invoice preview from the WooCommerce admin.
+The plugin includes PDF Download, Print Invoice, Packing Slips (view, print, and PDF), printable shipping address labels, optional invoice attachment on the Completed Order email, automatic invoice numbering, company branding, product code labels, bank details, notes, terms, signatures, customer invoice access, guest invoice links, WooCommerce HPOS support, and a live invoice preview from the WooCommerce admin.
 
 = Perfect For =
 
@@ -59,6 +57,13 @@ access, guest invoice links, WooCommerce HPOS support, and a live invoice previe
 * Allow guest invoice access through a valid WooCommerce order key.
 * Share secure, clickable invoice links directly through WhatsApp Web — no WhatsApp API required.
 * Show a friendly PDF error page if PDF generation fails.
+
+= Shipping Address Labels =
+
+* Print a single 4 x 6 inch shipping address label from a WooCommerce order.
+* Use the order's shipping address and the store return address from Invoice Settings.
+* Show the order number and shipping phone when one is available.
+* This feature prints an address label only; it does not buy postage or connect to a shipping carrier.
 
 = Email Attachment (Free) =
 
@@ -140,9 +145,9 @@ access, guest invoice links, WooCommerce HPOS support, and a live invoice previe
 
 Need more advanced invoice workflows?
 
-Upgrade to [PDF Invoice Document Manager for WooCommerce Pro](https://payhip.com/b/xkn6B) to unlock custom invoice templates, browser-based PDF generation, WooCommerce email PDF attachments, bulk invoice printing, and ZIP downloads.
+Upgrade to [PDF Invoice Document Manager for WooCommerce Pro](https://payhip.com/b/xkn6B) to unlock custom invoice templates, browser-based PDF generation, WooCommerce email PDF attachments, bulk invoice and packing-slip tools, ZIP downloads, and credit notes for refunds.
 
-The Pro add-on requires the free WordPress.org plugin to be installed and active.
+The Pro add-on requires the free WordPress.org plugin (version 2.1.2 or later) to be installed and active.
 
 = Pro Features =
 
@@ -166,11 +171,18 @@ The Pro add-on requires the free WordPress.org plugin to be installed and active
 * Bulk download invoice PDFs as a single ZIP file.
 * Bulk print Packing Slips.
 
+= Credit Notes =
+
+* Generate a credit note PDF when an order is refunded.
+* Separate credit-note numbering from invoices.
+* Download or print credit notes for accounting and customer records.
+* Does not change the original invoice.
+
 == Free vs Pro ==
 
 The free plugin includes everything needed to generate professional WooCommerce PDF invoices.
 
-Upgrade to Pro if you need advanced automation, custom layouts, email PDF attachments, and bulk invoice workflows.
+Upgrade to Pro if you need advanced automation, custom layouts, email PDF attachments, bulk invoice workflows, and credit notes.
 
 = Included in Free =
 
@@ -179,6 +191,7 @@ Upgrade to Pro if you need advanced automation, custom layouts, email PDF attach
 * Customer Invoice Downloads.
 * Print Invoice button.
 * Packing Slip view, print, and PDF download.
+* Printable shipping address labels from individual WooCommerce orders.
 * Attach invoice PDF to Completed Order email.
 * Company Branding.
 * GST / VAT / Tax ID label support.
@@ -200,6 +213,7 @@ Upgrade to Pro if you need advanced automation, custom layouts, email PDF attach
 * Bulk Invoice Printing.
 * Bulk PDF ZIP Downloads.
 * Bulk Packing Slip Printing.
+* Credit notes for refunds.
 
 == Installation ==
 
@@ -212,7 +226,7 @@ Upgrade to Pro if you need advanced automation, custom layouts, email PDF attach
 7. Configure your Tax ID label, product code column, bank details, notes, terms, and invoice number settings.
 8. Check the live invoice preview.
 9. Click Save Changes.
-10. Open a WooCommerce order to view, print, or download the invoice PDF.
+10. Open a WooCommerce order to view, print, or download the invoice PDF, print a packing slip, or print a shipping address label.
 
 == Screenshots ==
 
@@ -225,6 +239,7 @@ Upgrade to Pro if you need advanced automation, custom layouts, email PDF attach
 7. Invoice numbering and plugin data management settings.
 8. Live invoice preview that updates as you customize invoice settings.
 9. Packing slips with shipping and product details.
+10. Printable 4 x 6 shipping address label from an order.
 
 == Frequently Asked Questions ==
 
@@ -260,15 +275,21 @@ Yes, optionally. Enable "Attach Invoice to Completed Email" in WooCommerce > Inv
 
 Yes. Packing Slip view, print, and PDF download are included in the free plugin. Bulk Packing Slip printing remains a Pro feature.
 
+= Can I print shipping labels with the free plugin? =
+
+Yes. Open an order with a shipping address and choose Print Shipping Label. The plugin prints a 4 x 6 inch address label with the store return address and order number. It does not purchase postage or create carrier tracking labels.
+
+= Does the free plugin include credit notes? =
+
+No. Credit notes for refunds are available in the Pro add-on.
+
 = Can I create a GST Invoice with this plugin? =
 
-Yes. You can set the invoice title to GST Invoice or Tax Invoice, set the Tax ID label to GSTIN, and use the optional HSN/SAC product code column. The plugin gives you
-invoice fields and layout controls, but you should confirm your final invoice format with your accountant or tax advisor.
+Yes. You can set the invoice title to GST Invoice or Tax Invoice, set the Tax ID label to GSTIN, and use the optional HSN/SAC product code column. The plugin gives you invoice fields and layout controls, but you should confirm your final invoice format with your accountant or tax advisor.
 
 = Can I use this outside India? =
 
-Yes. The Tax ID label and product code column label are editable, so the same invoice layout can be used for VAT Number, ABN, EIN, CRN, SKU, HS Code, Tariff Code, or another
-label.
+Yes. The Tax ID label and product code column label are editable, so the same invoice layout can be used for VAT Number, ABN, EIN, CRN, SKU, HS Code, Tariff Code, or another label.
 
 = Can I change the invoice number format? =
 
@@ -276,8 +297,7 @@ Yes. Go to WooCommerce > Invoice Settings > Invoice Numbering to set the invoice
 
 = When is an invoice number assigned? =
 
-An invoice number is assigned when the invoice is created. This normally happens when an order reaches processing or completed status, or when an authorized user opens or
-downloads the invoice.
+An invoice number is assigned when the invoice is created. This normally happens when an order reaches processing or completed status, or when an authorized user opens or downloads the invoice.
 
 = Can I hide the HSN column? =
 
@@ -337,12 +357,17 @@ Please use the WordPress.org support forum for this plugin.
 
 == Changelog ==
 
+= 2.1.2 =
+* Added printable 4 x 6 inch shipping address labels from WooCommerce orders.
+* Added nonce-protected Print Shipping Label actions on order screens.
+* Labels use store return address and order shipping details; no carrier postage or tracking integration.
+
 = 2.1.1 =
 * Moved Packing Slip view, print, and PDF download from the Pro add-on into the free plugin.
 * Added Enable Packing Slips setting under Invoice settings.
 * Added optional setting to automatically attach the invoice PDF to the customer Completed Order email.
 * Free Completed-email attachment is skipped when Pro email attachments are enabled, to avoid duplicate PDFs.
-* Updated Free vs Pro comparison for Packing Slips and Completed-email attachment.
+* Updated Free vs Pro comparison for Packing slips and Completed-email attachment.
 * Bulk Packing Slip actions, multi-email invoice attachments, and packing-slip email attachment remain in the Pro add-on.
 
 = 2.1.0 =
@@ -468,6 +493,9 @@ Please use the WordPress.org support forum for this plugin.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.1.2 =
+Adds a printable 4 x 6 inch shipping address label to the free plugin. Carrier postage and tracking integrations are not included.
 
 = 2.1.1 =
 Packing Slips (view, print, PDF) and optional invoice attachment on the customer Completed Order email are now included in the free plugin. Recommended update. Bulk packing-slip tools and full multi-email attachments remain in Pro.

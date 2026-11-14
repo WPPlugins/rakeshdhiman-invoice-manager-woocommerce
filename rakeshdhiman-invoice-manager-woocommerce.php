@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       PDF Invoice Document Manager for WooCommerce
- * Description:       Generates WooCommerce invoices with automatic numbering, company branding, product table, and bank details. View and print from admin and customer My Account pages, with PDF download powered by Dompdf. Supports HPOS and WordPress Multisite.
- * Version:           2.1.1
+ * Description:       WooCommerce PDF invoice plugin to generate, download, print, and manage professional PDF invoices and packing slips for store orders.
+ * Version:           2.1.2
  * Author:            Rakesh Kumar
  * Author URI:        https://github.com/rakeshdhiman644
  * Requires at least: 6.5
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'WCDI_FILE', __FILE__ );
 define( 'WCDI_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WCDI_URL', plugin_dir_url( __FILE__ ) );
-define( 'WCDI_VERSION', '2.1.1' );
+define( 'WCDI_VERSION', '2.1.2' );
 
 // Load Composer autoloader for Dompdf.
 $wcdi_autoload = WCDI_PATH . 'vendor/autoload.php';
@@ -35,6 +35,7 @@ require_once WCDI_PATH . 'includes/class-wcdi-settings.php';
 require_once WCDI_PATH . 'includes/class-wcdi-invoice-manager.php';
 require_once WCDI_PATH . 'includes/class-wcdi-pdf-generator.php';
 require_once WCDI_PATH . 'includes/class-wcdi-packing-slip.php';
+require_once WCDI_PATH . 'includes/class-wcdi-shipping-label.php';
 require_once WCDI_PATH . 'includes/class-wcdi-email-attachments.php';
 
 require_once WCDI_PATH . 'includes/class-wcdi-orders-list.php';
@@ -116,6 +117,7 @@ add_action(
 			WCDI_Invoice_Manager::init();
 			WCDI_Orders_List::init();
 			WCDI_Packing_Slip::init();
+			WCDI_Shipping_Label::init();
 			WCDI_Email_Attachments::init();
 
 			// Allow guest customers to view/download invoices via order key.

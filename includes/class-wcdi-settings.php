@@ -110,6 +110,7 @@ class WCDI_Settings {
 			'company_gstin_label'       => 'Tax ID',
 			'show_hsn_column'           => 'yes',
 			'hsn_label'                 => 'HSN',
+			'quantity_unit'             => 'Pcs',
 			'logo_url'                  => '',
 			'logo_id'                   => 0,
 			'logo_max_height'           => 54,
@@ -196,6 +197,8 @@ class WCDI_Settings {
 		$output['show_hsn_column']     = isset( $input['show_hsn_column'] ) && 'yes' === wp_unslash( $input['show_hsn_column'] ) ? 'yes' : 'no';
 		$output['hsn_label']           = sanitize_text_field( $input['hsn_label'] ?? $current['hsn_label'] );
 		$output['hsn_label']           = '' !== $output['hsn_label'] ? $output['hsn_label'] : 'HSN';
+		$output['quantity_unit'] = sanitize_text_field( $input['quantity_unit'] ?? $current['quantity_unit'] ?? 'Pcs' );
+        $output['quantity_unit'] = '' !== trim( $output['quantity_unit'] ) ? $output['quantity_unit'] : 'Pcs';
 		$output['logo_url']            = esc_url_raw( $input['logo_url'] ?? $current['logo_url'] );
 		$output['logo_id']             = absint( $input['logo_id'] ?? $current['logo_id'] ?? 0 );
 		if ( ! empty( $output['logo_id'] ) ) {
@@ -672,9 +675,16 @@ class WCDI_Settings {
 										<th scope="row"><label for="wcdi_hsn_label"><?php esc_html_e( 'HSN Label', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
 										<td>
 											<input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[hsn_label]" id="wcdi_hsn_label" type="text" class="regular-text wcdi-preview-input" value="<?php echo esc_attr( $settings['hsn_label'] ); ?>">
-											<p class="description"><?php esc_html_e( 'Change the HSN column text, for example HSN, SAC, SKU, or any custom label.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
+											<p class="description"><?php esc_html_e( 'Change the HSN column text, for example HSN, SAC or any custom label.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
 										</td>
 									</tr>
+									<tr>
+									<th scope="row"><label for="wcdi_quantity_unit"><?php esc_html_e( 'Quantity unit', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></label></th>
+									<td>
+										<input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[quantity_unit]" id="wcdi_quantity_unit" type="text" class="regular-text wcdi-preview-input" value="<?php echo esc_attr( $settings['quantity_unit'] ?? 'Pcs' ); ?>">
+										<p class="description"><?php esc_html_e( 'Default unit on the invoice, for example Pcs, Kg, or Box. A product can override this.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
+									</td>
+								</tr>
 								</tbody>
 							</table>
 						</div>
@@ -942,6 +952,14 @@ class WCDI_Settings {
 			__( 'Packing slips', 'rakeshdhiman-invoice-manager-woocommerce' ) => array(
 				array( __( 'Packing slip view &amp; print', 'rakeshdhiman-invoice-manager-woocommerce' ), '', true, true ),
 				array( __( 'Packing slip PDF download', 'rakeshdhiman-invoice-manager-woocommerce' ), '', true, true ),
+			),
+			__( 'Shipping labels', 'rakeshdhiman-invoice-manager-woocommerce' ) => array(
+				array(
+					__( 'Print shipping address label', 'rakeshdhiman-invoice-manager-woocommerce' ),
+					__( '4×6 from order details', 'rakeshdhiman-invoice-manager-woocommerce' ),
+					true,
+					true,
+				),
 			),
 			__( 'Email', 'rakeshdhiman-invoice-manager-woocommerce' ) => array(
 				array( __( 'Attach invoice to Completed Order email', 'rakeshdhiman-invoice-manager-woocommerce' ), '', true, true ),

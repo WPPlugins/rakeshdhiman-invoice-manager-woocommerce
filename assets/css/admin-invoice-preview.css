@@ -406,6 +406,40 @@ input#wcdi_accent_color {
 	font-size: 14px !important;
 }
 
+.wcdi-card-title {
+    position: relative;
+    padding-right: 30px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.wcdi-card-title::after {
+    content: "\f142";
+    font-family: dashicons;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    line-height: 1.2;
+}
+
+.wcdi-card:not(.is-open) .wcdi-card-title::after {
+    content: "\f140";
+}
+
+/* Smooth accordion animation */
+.wcdi-card-body {
+    display: block;
+    overflow: hidden;
+    height: auto;
+    interpolate-size: allow-keywords;
+    transition: height 0.35s ease;
+}
+
+.wcdi-card:not(.is-open) .wcdi-card-body {
+    height: 0;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1200px) {

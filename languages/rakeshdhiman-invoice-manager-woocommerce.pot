@@ -380,3 +380,32 @@ msgstr ""
 msgid "You are not allowed to view this invoice."
 msgstr ""
 
+#: includes/class-wcdi-shipping-label.php
+msgid "Print Shipping Label"
+msgstr ""
+
+#: includes/class-wcdi-shipping-label.php
+#, php-format
+msgid "Shipping Label - Order #%s"
+msgstr ""
+
+#: includes/class-wcdi-shipping-label.php
+msgid "This order does not have a shipping address. Add one before printing a shipping label."
+msgstr ""
+
+#: templates/shipping-label.php
+msgid "ORDER"
+msgstr ""
+
+#: templates/shipping-label.php
+msgid "Shipping address"
+msgstr ""
+
+#: templates/shipping-label.php
+msgid "SHIP TO"
+msgstr ""
+
+#: templates/shipping-label.php
+msgid "Phone: "
+msgstr ""
+
