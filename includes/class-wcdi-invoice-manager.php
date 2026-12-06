@@ -868,16 +868,35 @@ class WCDI_Invoice_Manager {
 			|--------------------------------------------------------------------------
 			*/
 
-			$tax_rate_percent = 0;
-			$taxes           = $item->get_taxes();
-			if ( ! empty( $taxes['total'] ) ) {
+			// $tax_rate_percent = 0;
+			// $taxes           = $item->get_taxes();
+			// if ( ! empty( $taxes['total'] ) ) {
+			// 	foreach ( $taxes['total'] as $tax_rate_id => $tax_amount ) {
+			// 		$tax_rate = WC_Tax::get_rate_percent( $tax_rate_id );
+			// 		if ( $tax_rate ) {
+			// 			$tax_rate_percent = (float) $tax_rate;
+			// 			break;
+			// 		}
+			// 	}
+			// }
+
+			$tax_rate_percent = 0.0;
+			$taxes            = $item->get_taxes();
+			if ( ! empty( $taxes['total'] ) && is_array( $taxes['total'] ) ) {
 				foreach ( $taxes['total'] as $tax_rate_id => $tax_amount ) {
-					$tax_rate = WC_Tax::get_rate_percent( $tax_rate_id );
-					if ( $tax_rate ) {
-						$tax_rate_percent = (float) $tax_rate;
-						break;
+					// Skip empty / zero tax slots.
+					if ( '' === $tax_amount || null === $tax_amount || (float) $tax_amount <= 0 ) {
+						continue;
+					}
+					$rate = WC_Tax::get_rate_percent( $tax_rate_id );
+					if ( $rate ) {
+						$tax_rate_percent += (float) $rate;  // ← sum all rates (CGST + SGST)
 					}
 				}
+			}
+			// Fallback: derive from amounts when rate lookup fails.
+			if ( $tax_rate_percent <= 0 && $line_total > 0 && $line_tax > 0 ) {
+				$tax_rate_percent = ( $line_tax / $line_total ) * 100;
 			}
 
 			/*
@@ -966,6 +985,10 @@ class WCDI_Invoice_Manager {
 					$line_tax,
 					$currency
 				),
+
+				// 'tax_meta' => $tax_rate_percent > 0
+				// ? '(' . wc_format_decimal( $tax_rate_percent, 2 ) . '%)'
+				// : '',
 
 				'tax_meta' => $tax_rate_percent > 0
 				? '(' . wc_format_decimal( $tax_rate_percent, 2 ) . '%)'

@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Printable shipping address labels for WooCommerce orders.
  *
- * @since 2.1.2
+ * @since 2.1.3
  */
 class WCDI_Shipping_Label {
 
@@ -45,22 +45,22 @@ class WCDI_Shipping_Label {
 	 * @param WC_Order $order Order object.
 	 */
 	public static function render_admin_button( $order ) {
-	if ( ! $order instanceof WC_Order || ! self::order_has_shipping_address( $order ) ) {
-		return;
-	}
+		if ( ! $order instanceof WC_Order || ! self::order_has_shipping_address( $order ) ) {
+			return;
+		}
 
-	printf(
-		'<p><a class="button button-compact" href="%1$s" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-location-alt" style="margin-right: 4px;"></span>%2$s</a></p>',
-		esc_url( self::get_shipping_label_url( $order ) ),
-		esc_html__( 'Print Shipping Label', 'rakeshdhiman-invoice-manager-woocommerce' )
-	);
+		printf(
+			'<p><a class="button button-compact" href="%1$s" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-location-alt" style="margin-right: 4px;"></span>%2$s</a></p>',
+			esc_url( self::get_shipping_label_url( $order ) ),
+			esc_html__( 'Print Shipping Label', 'rakeshdhiman-invoice-manager-woocommerce' )
+		);
 
 		echo '<p class="description" style="max-width: 360px; margin-top: 6px;">';
-			esc_html_e(
-				'Note: This plugin creates custom shipping address labels from order details only. It does not connect to courier services (USPS, FedEx, UPS, or similar) and does not generate carrier postage or tracking labels.',
-				'rakeshdhiman-invoice-manager-woocommerce'
-			);
-	    echo '</p>';
+		esc_html_e(
+			'Note: This plugin creates custom shipping address labels from order details only. It does not connect to courier services (USPS, FedEx, UPS, or similar) and does not generate carrier postage or tracking labels.',
+			'rakeshdhiman-invoice-manager-woocommerce'
+		);
+		echo '</p>';
 	}
 
 	/**
@@ -126,12 +126,28 @@ class WCDI_Shipping_Label {
 			wp_die( esc_html__( 'Invalid order.', 'rakeshdhiman-invoice-manager-woocommerce' ), '', array( 'response' => 404 ) );
 		}
 
-		$shipping_address = trim( (string) $order->get_formatted_shipping_address() );
 		if ( ! self::order_has_shipping_address( $order ) ) {
 			wp_die( esc_html__( 'This order does not have a shipping address. Add one before printing a shipping label.', 'rakeshdhiman-invoice-manager-woocommerce' ), '', array( 'response' => 400 ) );
 		}
 
-				$settings       = WCDI_Settings::get_settings();
+		$label = self::build_label_data( $order );
+
+		status_header( 200 );
+		nocache_headers();
+
+		include WCDI_PATH . 'templates/shipping-label.php';
+		exit;
+	}
+
+	/**
+	 * Build shipping label data for one order.
+	 *
+	 * @param WC_Order $order Order object.
+	 * @return array
+	 */
+	public static function build_label_data( WC_Order $order ) {
+		$settings = WCDI_Settings::get_settings();
+
 		$recipient_name = trim( (string) $order->get_formatted_shipping_full_name() );
 		if ( '' === $recipient_name ) {
 			$recipient_name = trim( (string) $order->get_shipping_company() );
@@ -148,7 +164,6 @@ class WCDI_Shipping_Label {
 		$company_address       = isset( $settings['company_address'] ) && is_string( $settings['company_address'] ) ? $settings['company_address'] : '';
 		$company_address_lines = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $company_address ) ) );
 		$shipping_phone        = method_exists( $order, 'get_shipping_phone' ) ? trim( (string) $order->get_shipping_phone() ) : '';
-		
 
 		// Address lines only — no name (name is shown separately).
 		$shipping_address_lines = array_filter(
@@ -173,23 +188,17 @@ class WCDI_Shipping_Label {
 			)
 		);
 
-		$label = array(
+		return array(
 			'order_number'           => $order->get_order_number(),
 			'accent_color'           => isset( $settings['accent_color'] ) ? sanitize_hex_color( $settings['accent_color'] ) : '#5b2c8d',
 			'company_name'           => $company_name,
 			'company_address'        => $company_address_lines,
 			'company_logo'           => isset( $settings['logo_url'] ) ? $settings['logo_url'] : '',
 			'recipient_name'         => $recipient_name,
-			'shipping_address_lines' => $shipping_address_lines,
+			'shipping_address_lines' => array_values( $shipping_address_lines ),
 			'shipping_phone'         => $shipping_phone,
 			'shipping_company'       => trim( (string) $order->get_shipping_company() ),
 			'shipping_method'        => $order->get_shipping_method(),
 		);
-
-		status_header( 200 );
-		nocache_headers();
-
-		include WCDI_PATH . 'templates/shipping-label.php';
-		exit;
 	}
 }

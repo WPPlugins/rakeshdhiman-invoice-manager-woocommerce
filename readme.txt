@@ -4,7 +4,7 @@ Tags: pdf invoice, woocommerce invoice, packing slip, shipping label, gst invoic
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.1.2
+Stable tag: 2.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://razorpay.me/@rakeshkumar5140
@@ -170,6 +170,7 @@ The Pro add-on requires the free WordPress.org plugin (version 2.1.2 or later) t
 * Bulk print invoices from the WooCommerce orders list.
 * Bulk download invoice PDFs as a single ZIP file.
 * Bulk print Packing Slips.
+* Bulk print Shipping Labels.
 
 = Credit Notes =
 
@@ -213,6 +214,7 @@ Upgrade to Pro if you need advanced automation, custom layouts, email PDF attach
 * Bulk Invoice Printing.
 * Bulk PDF ZIP Downloads.
 * Bulk Packing Slip Printing.
+* Bulk Shipping Label Printing.
 * Credit notes for refunds.
 
 == Installation ==
@@ -234,9 +236,9 @@ Upgrade to Pro if you need advanced automation, custom layouts, email PDF attach
 2. Invoice Settings page with branding options and company information.
 3. Branding settings for invoice title, accent color, logo, logo max height, watermark and signature.
 4. Company details including business information and Tax ID configuration.
-5. Product table settings with optional HSN column and bank account details.
+5. Product table settings with optional HSN column, customizable Quantity Unit (e.g. Pcs, Kg, Box), and bank account details.
 6. Notes & Terms section with automatic invoice numbering.
-7. Invoice numbering and plugin data management settings.
+7. Invoice numbering, invoice date format, and plugin data management settings.
 8. Live invoice preview that updates as you customize invoice settings.
 9. Packing slips with shipping and product details.
 10. Printable 4 x 6 shipping address label from an order.
@@ -356,6 +358,11 @@ No. Invoices are generated only when they are viewed or downloaded, helping keep
 Please use the WordPress.org support forum for this plugin.
 
 == Changelog ==
+
+= 2.1.3 =
+* Fixed excessive margin when printing invoices.
+* Added **Quantity Unit** setting under Product Table & HSN, allowing users to define a default unit (e.g. Pcs, Kg, Box) for invoices. Individual products can override the default.
+* Added support for **custom dynamic labels**. Custom labels configured in invoice settings automatically appear as text input fields on the WooCommerce product edit screen, allowing users to enter product-specific values.
 
 = 2.1.2 =
 * Added printable 4 x 6 inch shipping address labels from WooCommerce orders.
@@ -493,6 +500,9 @@ Please use the WordPress.org support forum for this plugin.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.1.3 =
+Adds Quantity Unit and customizable product labels for invoices, with product-level text fields. Fixes print margins and dynamic label display. Recommended update.
 
 = 2.1.2 =
 Adds a printable 4 x 6 inch shipping address label to the free plugin. Carrier postage and tracking integrations are not included.

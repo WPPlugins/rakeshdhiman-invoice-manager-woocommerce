@@ -18,6 +18,10 @@ class WCDI_Settings {
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( WCDI_FILE ), array( __CLASS__, 'add_plugin_action_links' ) );
+
+		// Export / Import handlers.
+		add_action( 'admin_post_wcdi_export_settings', array( __CLASS__, 'handle_export_settings' ) );
+		add_action( 'admin_post_wcdi_import_settings', array( __CLASS__, 'handle_import_settings' ) );
 	}
 
 	public static function activate() {
@@ -173,7 +177,13 @@ class WCDI_Settings {
 	}
 
 	public static function sanitize_settings( $input ) {
-		return self::sanitize_settings_data( $input, self::get_settings(), true );
+		$input = (array) $input;
+
+		// When saving from the Tools tab only a few fields are present.
+		// Skip hard "required" validation in that case so we don't show false errors.
+		$is_tools_save = ! isset( $input['invoice_title'] ) && ! isset( $input['company_name'] );
+
+		return self::sanitize_settings_data( $input, self::get_settings(), ! $is_tools_save );
 	}
 
 	public static function sanitize_preview_settings( $input ) {
@@ -194,11 +204,19 @@ class WCDI_Settings {
 		$output['company_gstin']       = sanitize_text_field( $input['company_gstin'] ?? $current['company_gstin'] );
 		$output['company_gstin_label'] = sanitize_text_field( $input['company_gstin_label'] ?? $current['company_gstin_label'] ?? 'Tax ID' );
 		$output['company_gstin_label'] = '' !== trim( $output['company_gstin_label'] ) ? $output['company_gstin_label'] : 'Tax ID';
-		$output['show_hsn_column']     = isset( $input['show_hsn_column'] ) && 'yes' === wp_unslash( $input['show_hsn_column'] ) ? 'yes' : 'no';
+		// Helper for yes/no checkboxes: if the key is completely absent (Tools tab save), keep current value.
+		$yes_no = static function ( $key, $default = 'no' ) use ( $input, $current ) {
+			if ( ! array_key_exists( $key, $input ) ) {
+				return $current[ $key ] ?? $default;
+			}
+			return 'yes' === wp_unslash( $input[ $key ] ) ? 'yes' : 'no';
+		};
+
+		$output['show_hsn_column']     = $yes_no( 'show_hsn_column', 'yes' );
 		$output['hsn_label']           = sanitize_text_field( $input['hsn_label'] ?? $current['hsn_label'] );
 		$output['hsn_label']           = '' !== $output['hsn_label'] ? $output['hsn_label'] : 'HSN';
 		$output['quantity_unit'] = sanitize_text_field( $input['quantity_unit'] ?? $current['quantity_unit'] ?? 'Pcs' );
-        $output['quantity_unit'] = '' !== trim( $output['quantity_unit'] ) ? $output['quantity_unit'] : 'Pcs';
+		$output['quantity_unit'] = '' !== trim( $output['quantity_unit'] ) ? $output['quantity_unit'] : 'Pcs';
 		$output['logo_url']            = esc_url_raw( $input['logo_url'] ?? $current['logo_url'] );
 		$output['logo_id']             = absint( $input['logo_id'] ?? $current['logo_id'] ?? 0 );
 		if ( ! empty( $output['logo_id'] ) ) {
@@ -209,7 +227,7 @@ class WCDI_Settings {
 		}
 		$output['logo_max_height']     = max( 10, min( 300, absint( $input['logo_max_height'] ?? $current['logo_max_height'] ?? 54 ) ) );
 		// --- New functionality: logo watermark sanitization. ---
-		$output['logo_watermark_enabled'] = isset( $input['logo_watermark_enabled'] ) && 'yes' === wp_unslash( $input['logo_watermark_enabled'] ) ? 'yes' : 'no';
+		$output['logo_watermark_enabled'] = $yes_no( 'logo_watermark_enabled', 'no' );
 		$output['logo_watermark_opacity'] = max( 1, min( 50, absint( $input['logo_watermark_opacity'] ?? $current['logo_watermark_opacity'] ?? 8 ) ) );
 		// --- End new functionality. ---
 		$output['signature_url']            = esc_url_raw( $input['signature_url'] ?? $current['signature_url'] );
@@ -220,18 +238,18 @@ class WCDI_Settings {
 		$output['bank_account_number']      = sanitize_text_field( $input['bank_account_number'] ?? $current['bank_account_number'] );
 		$output['bank_ifsc']                = sanitize_text_field( $input['bank_ifsc'] ?? $current['bank_ifsc'] );
 		$output['bank_name_branch']         = sanitize_text_field( $input['bank_name_branch'] ?? $current['bank_name_branch'] );
-		$output['delete_data_on_uninstall'] = isset( $input['delete_data_on_uninstall'] ) && 'yes' === wp_unslash( $input['delete_data_on_uninstall'] ) ? 'yes' : 'no';
+		$output['delete_data_on_uninstall'] = $yes_no( 'delete_data_on_uninstall', 'no' );
 		$output['invoice_prefix']           = sanitize_text_field( $input['invoice_prefix'] ?? $current['invoice_prefix'] );
 		$output['next_invoice_number']      = max( 1, absint( $input['next_invoice_number'] ?? $current['next_invoice_number'] ) );
 		$output['invoice_number_padding']   = max( 1, absint( $input['invoice_number_padding'] ?? $current['invoice_number_padding'] ) );
 		$output['pdf_engine']               = in_array( $input['pdf_engine'] ?? '', array( 'auto', 'browser', 'dompdf' ), true ) ? $input['pdf_engine'] : $current['pdf_engine'];
 		$output['invoice_date_format']      = sanitize_text_field( $input['invoice_date_format'] ?? $current['invoice_date_format'] ?? '' );
 		$output['browser_binary_path']      = sanitize_text_field( $input['browser_binary_path'] ?? $current['browser_binary_path'] );
-		$output['allow_remote_pdf_assets']  = isset( $input['allow_remote_pdf_assets'] ) && 'yes' === wp_unslash( $input['allow_remote_pdf_assets'] ) ? 'yes' : 'no';
-		$output['enable_packing_slip']      = isset( $input['enable_packing_slip'] ) && 'yes' === wp_unslash( $input['enable_packing_slip'] ) ? 'yes' : 'no';
-		$output['enable_email_attachment']  = isset( $input['enable_email_attachment'] ) && 'yes' === wp_unslash( $input['enable_email_attachment'] ) ? 'yes' : 'no';
-		$output['email_attach_invoice_completed'] = isset( $input['email_attach_invoice_completed'] ) && 'yes' === wp_unslash( $input['email_attach_invoice_completed'] ) ? 'yes' : 'no';
-		$output['email_attach_packing_slip'] = isset( $input['email_attach_packing_slip'] ) && 'yes' === wp_unslash( $input['email_attach_packing_slip'] ) ? 'yes' : 'no';
+		$output['allow_remote_pdf_assets']  = $yes_no( 'allow_remote_pdf_assets', 'no' );
+		$output['enable_packing_slip']      = $yes_no( 'enable_packing_slip', 'yes' );
+		$output['enable_email_attachment']  = $yes_no( 'enable_email_attachment', 'no' );
+		$output['email_attach_invoice_completed'] = $yes_no( 'email_attach_invoice_completed', 'no' );
+		$output['email_attach_packing_slip'] = $yes_no( 'email_attach_packing_slip', 'no' );
 
 		// email_attachment_types is validated against the Pro add-on's email type list when active.
 		if ( class_exists( 'WCDI_Email_Handler' ) ) {
@@ -520,6 +538,80 @@ class WCDI_Settings {
 		return $links;
 	}
 
+	/**
+	 * Export current settings as a JSON file download.
+	 */
+	public static function handle_export_settings() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You do not have permission to export settings.', 'rakeshdhiman-invoice-manager-woocommerce' ) );
+		}
+
+		check_admin_referer( 'wcdi_export_settings' );
+
+		$settings = self::get_settings();
+
+		// Remove transient / runtime-only keys if any appear in future.
+		unset( $settings['next_invoice_number'] ); // Optional: keep sequence local to site. Comment out if you want to export it.
+
+		$filename = 'wcdi-settings-' . gmdate( 'Y-m-d' ) . '.json';
+		$json     = wp_json_encode( $settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
+
+		nocache_headers();
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+		header( 'Content-Length: ' . strlen( $json ) );
+
+		echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		exit;
+	}
+
+	/**
+	 * Import settings from an uploaded JSON file.
+	 */
+	public static function handle_import_settings() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You do not have permission to import settings.', 'rakeshdhiman-invoice-manager-woocommerce' ) );
+		}
+
+		check_admin_referer( 'wcdi_import_settings' );
+
+		$redirect = admin_url( 'admin.php?page=' . self::PAGE_SLUG . '&tab=tools' );
+
+		if ( empty( $_FILES['wcdi_import_file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['wcdi_import_file']['tmp_name'] ) ) {
+			wp_safe_redirect( add_query_arg( 'wcdi_import', 'error_no_file', $redirect ) );
+			exit;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$raw = file_get_contents( $_FILES['wcdi_import_file']['tmp_name'] );
+
+		if ( false === $raw ) {
+			wp_safe_redirect( add_query_arg( 'wcdi_import', 'error_read', $redirect ) );
+			exit;
+		}
+
+		$data = json_decode( $raw, true );
+
+		if ( ! is_array( $data ) ) {
+			wp_safe_redirect( add_query_arg( 'wcdi_import', 'error_invalid', $redirect ) );
+			exit;
+		}
+
+		// Sanitize using the same logic as normal settings save (without required-field hard validation).
+		$sanitized = self::sanitize_settings_data( $data, self::get_settings(), false );
+
+		// Preserve the current next_invoice_number so import doesn't reset numbering.
+		$current = self::get_settings();
+		if ( isset( $current['next_invoice_number'] ) ) {
+			$sanitized['next_invoice_number'] = $current['next_invoice_number'];
+		}
+
+		update_option( self::OPTION_KEY, $sanitized );
+
+		wp_safe_redirect( add_query_arg( 'wcdi_import', 'success', $redirect ) );
+		exit;
+	}
+
 	public static function render_page() {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
@@ -527,9 +619,17 @@ class WCDI_Settings {
 
 		$settings      = self::get_settings();
 		$preview_nonce = wp_create_nonce( 'wcdi-preview-nonce' );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$current_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general';
+		if ( ! in_array( $current_tab, array( 'general', 'tools' ), true ) ) {
+			$current_tab = 'general';
+		}
+
+		$base_url = admin_url( 'admin.php?page=' . self::PAGE_SLUG );
 		?>
 		<div class="wrap wcdi-admin-wrap">
-            
+
 			<div class="wcdi-page-header">
 				<div class="wcdi-page-header-icon" aria-hidden="true">
 					<span class="dashicons dashicons-media-spreadsheet"></span>
@@ -542,18 +642,53 @@ class WCDI_Settings {
 					<span class="wcdi-pro-pill"><?php esc_html_e( 'Pro Active', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></span>
 				<?php endif; ?>
 			</div>
-			
+
 			<h1 class="screen-reader-text"><?php esc_html_e( 'Invoice Settings', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></h1>
 
 			<?php settings_errors( self::OPTION_KEY ); ?>
 
-			<p class="wcdi-required-note"><?php esc_html_e( 'Fields marked Required must be filled before saving. Optional fields can be left blank and will be hidden on the invoice.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
-			
+			<?php
+			// Import status notices.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( isset( $_GET['wcdi_import'] ) ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$import_status = sanitize_key( wp_unslash( $_GET['wcdi_import'] ) );
+				$messages      = array(
+					'success'       => array( 'success', __( 'Settings imported successfully.', 'rakeshdhiman-invoice-manager-woocommerce' ) ),
+					'error_no_file' => array( 'error', __( 'Please choose a JSON file to import.', 'rakeshdhiman-invoice-manager-woocommerce' ) ),
+					'error_read'    => array( 'error', __( 'Could not read the uploaded file.', 'rakeshdhiman-invoice-manager-woocommerce' ) ),
+					'error_invalid' => array( 'error', __( 'The uploaded file is not valid JSON.', 'rakeshdhiman-invoice-manager-woocommerce' ) ),
+				);
+				if ( isset( $messages[ $import_status ] ) ) {
+					list( $type, $msg ) = $messages[ $import_status ];
+					printf(
+						'<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>',
+						esc_attr( $type ),
+						esc_html( $msg )
+					);
+				}
+			}
+			?>
+
+			<nav class="nav-tab-wrapper wcdi-nav-tabs" style="margin-bottom: 20px;">
+				<a href="<?php echo esc_url( $base_url . '&tab=general' ); ?>" class="nav-tab <?php echo 'general' === $current_tab ? 'nav-tab-active' : ''; ?>">
+					<?php esc_html_e( 'General', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+				</a>
+				<a href="<?php echo esc_url( $base_url . '&tab=tools' ); ?>" class="nav-tab <?php echo 'tools' === $current_tab ? 'nav-tab-active' : ''; ?>">
+					<?php esc_html_e( 'Tools', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+				</a>
+			</nav>
+
+			<?php if ( 'general' === $current_tab ) : ?>
+				<p class="wcdi-required-note"><?php esc_html_e( 'Fields marked Required must be filled before saving. Optional fields can be left blank and will be hidden on the invoice.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></p>
+			<?php endif; ?>
 
 			<div class="wcdi-settings-container">
 				<div class="wcdi-settings-form">
 					<form method="post" action="options.php" id="wcdi-settings-form">
 						<?php settings_fields( 'wcdi_settings_group' ); ?>
+
+						<?php if ( 'general' === $current_tab ) : ?>
 
 						<div class="wcdi-card">
 							<h2 class="wcdi-card-title"><span class="dashicons dashicons-art"></span><?php esc_html_e( 'Branding', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></h2>
@@ -840,6 +975,19 @@ class WCDI_Settings {
 						do_action( 'wcdi_settings_pro_rows', $settings );
 						?>
 
+						<?php if ( ! wcdi_is_pro_active() ) : ?>
+							<?php self::render_pro_comparison_table(); ?>
+						<?php endif; ?>
+
+						<div class="wcdi-submit-bar">
+							<?php submit_button( null, 'primary', 'submit', false ); ?>
+						</div>
+
+						<?php endif; // End General tab. ?>
+
+						<?php if ( 'tools' === $current_tab ) : ?>
+
+						<!-- Data Management (inside main settings form so it can be saved) -->
 						<div class="wcdi-card wcdi-card-danger">
 							<h2 class="wcdi-card-title"><span class="dashicons dashicons-trash"></span><?php esc_html_e( 'Data Management', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></h2>
 							<table class="form-table" role="presentation">
@@ -859,22 +1007,61 @@ class WCDI_Settings {
 
 						<?php
 						if ( class_exists( 'WCDI_Telemetry' ) ) {
-							// Prefer a shared instance if you store one; otherwise:
-							$telemetry = new WCDI_Telemetry(); // only if not already instantiated as singleton
+							$telemetry = new WCDI_Telemetry();
 							$telemetry->show_settings_field();
 						}
 						?>
 
-						<?php if ( ! wcdi_is_pro_active() ) : ?>
-							<?php self::render_pro_comparison_table(); ?>
-						<?php endif; ?>
-
 						<div class="wcdi-submit-bar">
-							<?php submit_button( null, 'primary', 'submit', false ); ?>
+							<?php submit_button( __( 'Save Changes', 'rakeshdhiman-invoice-manager-woocommerce' ), 'primary', 'submit', false ); ?>
 						</div>
+
+						<?php endif; // End Tools tab (settings form part). ?>
+
 					</form>
+
+					<?php if ( 'tools' === $current_tab ) : ?>
+						<!-- Import / Export (separate forms – cannot nest inside options.php form) -->
+						<div class="wcdi-card" style="margin-top: 20px;">
+							<h2 class="wcdi-card-title"><span class="dashicons dashicons-database-export"></span><?php esc_html_e( 'Import / Export Settings', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></h2>
+							<table class="form-table" role="presentation">
+								<tbody>
+									<tr>
+										<th scope="row"><?php esc_html_e( 'Export Settings', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></th>
+										<td>
+											<p class="description" style="margin-bottom: 10px;">
+												<?php esc_html_e( 'Download your current plugin settings as a JSON file. Useful for backup or moving settings to another site.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+											</p>
+											<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=wcdi_export_settings' ), 'wcdi_export_settings' ) ); ?>" class="button button-secondary">
+												<span class="dashicons dashicons-download" style="vertical-align: middle; margin-top: -2px;"></span>
+												<?php esc_html_e( 'Export Settings', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><?php esc_html_e( 'Import Settings', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></th>
+										<td>
+											<p class="description" style="margin-bottom: 10px;">
+												<?php esc_html_e( 'Upload a previously exported JSON file to restore settings. Invoice numbering sequence will not be overwritten.', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+											</p>
+											<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data" id="wcdi-import-form" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+												<input type="hidden" name="action" value="wcdi_import_settings" />
+												<?php wp_nonce_field( 'wcdi_import_settings' ); ?>
+												<input type="file" name="wcdi_import_file" id="wcdi_import_file" accept=".json,application/json" required />
+												<button type="submit" class="button button-secondary">
+													<span class="dashicons dashicons-upload" style="vertical-align: middle; margin-top: -2px;"></span>
+													<?php esc_html_e( 'Import Settings', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+												</button>
+											</form>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					<?php endif; ?>
 				</div>
 
+				<?php if ( 'general' === $current_tab ) : ?>
 				<div class="wcdi-preview-sidebar">
 					<div class="wcdi-preview-header">
 						<h3><span class="dashicons dashicons-visibility"></span><?php esc_html_e( 'Invoice Preview', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></h3>
@@ -894,6 +1081,7 @@ class WCDI_Settings {
 						<p class="wcdi-preview-error-message"></p>
 					</div>
 				</div>
+				<?php endif; // End preview sidebar (General tab only). ?>
 			</div>
 		</div>
 
@@ -971,6 +1159,7 @@ class WCDI_Settings {
 				array( __( 'Bulk print invoices', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
 				array( __( 'Bulk download invoice PDFs as ZIP', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
 				array( __( 'Bulk print packing slips', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
+				array( __( 'Bulk print shipping labels', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
 			),
 		);
 		?>

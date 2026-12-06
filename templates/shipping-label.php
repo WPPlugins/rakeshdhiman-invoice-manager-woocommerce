@@ -8,25 +8,6 @@ if ( empty( $accent_color ) ) {
 	$accent_color = '#5b2c8d';
 }
 
-$ship_company = trim( (string) ( $label['shipping_company'] ?? '' ) );
-$ship_lines   = array_filter(
-	array_map(
-		'trim',
-		preg_split(
-			'/\r\n|\r|\n|<br\s*\/?>/i',
-			wp_strip_all_tags( (string) $label['shipping_address'] )
-		)
-	)
-);
-$ship_lines = array_values(
-	array_filter(
-		$ship_lines,
-		static function ( $line ) use ( $label ) {
-			return strcasecmp( $line, (string) $label['recipient_name'] ) !== 0;
-		}
-	)
-);
-
 $barcode_value = preg_replace( '/\s+/', '', (string) $label['order_number'] );
 if ( '' === $barcode_value ) {
 	$barcode_value = (string) $label['order_number'];
@@ -51,12 +32,12 @@ if ( '' === $barcode_value ) {
 		wp_register_style( 'wcdi-shipping-label-vars', false, array( 'wcdi-shipping-label' ), WCDI_VERSION );
 	}
 	wp_add_inline_style(
-	'wcdi-shipping-label-vars',
-	':root{--wcdi-accent:' . esc_attr( $accent_color ) . ';}' .
-	'.wcdi-sl-header,.wcdi-sl-zone-label-lg{background:' . esc_attr( $accent_color ) . ';}' .
-	'.wcdi-sl-from,.wcdi-sl-ref,.wcdi-sl-to{border-color:' . esc_attr( $accent_color ) . ';}' .
-	'.wcdi-sl-barcode{border-top-color:' . esc_attr( $accent_color ) . ';}'
-);
+		'wcdi-shipping-label-vars',
+		':root{--wcdi-accent:' . esc_attr( $accent_color ) . ';}' .
+		'.wcdi-sl-header,.wcdi-sl-zone-label-lg{background:' . esc_attr( $accent_color ) . ';}' .
+		'.wcdi-sl-from,.wcdi-sl-ref,.wcdi-sl-to{border-color:' . esc_attr( $accent_color ) . ';}' .
+		'.wcdi-sl-barcode{border-top-color:' . esc_attr( $accent_color ) . ';}'
+	);
 	wp_enqueue_style( 'wcdi-shipping-label-vars' );
 
 	// Real Code128 barcode (browser print only — same pattern as packing slip scripts).
@@ -77,11 +58,11 @@ if ( '' === $barcode_value ) {
 	?>
 </head>
 <body>
-		<div class="wcdi-toolbar wcdi-label-toolbar">
-			<button type="button" class="wcdi-btn" onclick="window.print()">
-				<?php esc_html_e( 'Print Shipping Label', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
-			</button>
-		</div>
+	<div class="wcdi-toolbar wcdi-label-toolbar">
+		<button type="button" class="wcdi-btn" onclick="window.print()">
+			<?php esc_html_e( 'Print Shipping Label', 'rakeshdhiman-invoice-manager-woocommerce' ); ?>
+		</button>
+	</div>
 	<p class="wcdi-label-note">
 		<?php
 		esc_html_e(
@@ -91,56 +72,9 @@ if ( '' === $barcode_value ) {
 		?>
 	</p>
 
-	<main class="wcdi-shipping-label">
-		<header class="wcdi-sl-header">
-			<span><?php esc_html_e( 'SHIPPING LABEL', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></span>
-			<span class="wcdi-sl-order-chip">#<?php echo esc_html( $label['order_number'] ); ?></span>
-		</header>
-
-		<div class="wcdi-sl-top">
-			<section class="wcdi-sl-from">
-				<div class="wcdi-sl-zone-label"><?php esc_html_e( 'FROM', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></div>
-				<strong><?php echo esc_html( $label['company_name'] ); ?></strong>
-				<?php foreach ( (array) $label['company_address'] as $line ) : ?>
-					<p><?php echo esc_html( $line ); ?></p>
-				<?php endforeach; ?>
-			</section>
-
-			<section class="wcdi-sl-ref">
-				<div class="wcdi-sl-zone-label"><?php esc_html_e( 'ORDER', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></div>
-				<div class="wcdi-sl-ref-num">#<?php echo esc_html( $label['order_number'] ); ?></div>
-				<?php if ( ! empty( $label['shipping_method'] ) ) : ?>
-					<p class="wcdi-sl-method"><?php echo esc_html( $label['shipping_method'] ); ?></p>
-				<?php endif; ?>
-			</section>
-		</div>
-
-		<section class="wcdi-sl-to">
-			<div class="wcdi-sl-zone-label wcdi-sl-zone-label-lg"><?php esc_html_e( 'SHIP TO', 'rakeshdhiman-invoice-manager-woocommerce' ); ?></div>
-			<div class="wcdi-sl-to-body">
-				<?php if ( '' !== $label['recipient_name'] ) : ?>
-					<p class="wcdi-sl-name"><?php echo esc_html( $label['recipient_name'] ); ?></p>
-				<?php endif; ?>
-
-				<?php if ( ! empty( $label['shipping_company'] ) ) : ?>
-					<p class="wcdi-sl-company"><?php echo esc_html( $label['shipping_company'] ); ?></p>
-				<?php endif; ?>
-
-				<div class="wcdi-sl-address">
-					<?php foreach ( (array) $label['shipping_address_lines'] as $line ) : ?>
-						<p><?php echo esc_html( $line ); ?></p>
-					<?php endforeach; ?>
-				</div>
-
-				<?php if ( '' !== $label['shipping_phone'] ) : ?>
-					<p class="wcdi-sl-phone"><?php echo esc_html__( 'Phone: ', 'rakeshdhiman-invoice-manager-woocommerce' ) . esc_html( $label['shipping_phone'] ); ?></p>
-				<?php endif; ?>
-			</div>
-		</section>
-
-		<footer class="wcdi-sl-barcode">
-			<svg id="wcdi-order-barcode" class="wcdi-barcode-svg"></svg>
-		</footer>
-	</main>
+	<?php
+	$barcode_id = 'wcdi-order-barcode';
+	include WCDI_PATH . 'templates/shipping-label-body.php';
+	?>
 </body>
 </html>
