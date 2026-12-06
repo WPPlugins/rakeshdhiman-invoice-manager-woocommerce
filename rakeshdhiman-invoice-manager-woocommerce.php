@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PDF Invoice Document Manager for WooCommerce
  * Description:       Generates WooCommerce invoices, packing slips, and printable shipping address labels, with automatic numbering, company branding, and PDF downloads. Supports HPOS and WordPress Multisite.
- * Version:           2.1.3
+ * Version:           2.1.4
  * Author:            Rakesh Kumar
  * Author URI:        https://github.com/rakeshdhiman644
  * Requires at least: 6.5
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'WCDI_FILE', __FILE__ );
 define( 'WCDI_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WCDI_URL', plugin_dir_url( __FILE__ ) );
-define( 'WCDI_VERSION', '2.1.3' );
+define( 'WCDI_VERSION', '2.1.4' );
 
 // Load Composer autoloader for Dompdf.
 $wcdi_autoload = WCDI_PATH . 'vendor/autoload.php';

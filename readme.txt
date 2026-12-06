@@ -4,7 +4,7 @@ Tags: pdf invoice, woocommerce invoice, packing slip, shipping label, gst invoic
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.1.3
+Stable tag: 2.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://razorpay.me/@rakeshkumar5140
@@ -216,6 +216,7 @@ Upgrade to Pro if you need advanced automation, custom layouts, email PDF attach
 * Bulk Packing Slip Printing.
 * Bulk Shipping Label Printing.
 * Credit notes for refunds.
+* Generate and download GST summary CSV.
 
 == Installation ==
 
@@ -359,6 +360,11 @@ Please use the WordPress.org support forum for this plugin.
 
 == Changelog ==
 
+= 2.1.4 =
+* Fixed tax rate calculation to correctly sum multiple tax rates (e.g., CGST + SGST), with a fallback based on tax amounts when rate lookup fails.
+* Added import/export functionality for plugin settings.
+
+
 = 2.1.3 =
 * Fixed excessive margin when printing invoices.
 * Added **Quantity Unit** setting under Product Table & HSN, allowing users to define a default unit (e.g. Pcs, Kg, Box) for invoices. Individual products can override the default.
@@ -500,6 +506,9 @@ Please use the WordPress.org support forum for this plugin.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.1.4 =
+Fixes tax rate calculation for multiple tax components (e.g., CGST + SGST), with a fallback based on tax amounts. Adds import/export functionality for plugin settings. Recommended update.
 
 = 2.1.3 =
 Adds Quantity Unit and customizable product labels for invoices, with product-level text fields. Fixes print margins and dynamic label display. Recommended update.

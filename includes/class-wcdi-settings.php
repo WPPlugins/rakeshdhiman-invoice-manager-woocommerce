@@ -1161,6 +1161,9 @@ class WCDI_Settings {
 				array( __( 'Bulk print packing slips', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
 				array( __( 'Bulk print shipping labels', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
 			),
+			__('GST Summary', 'rakeshdhiman-invoice-manager-woocommerce') => array(
+				array( __( 'Generate and download GST summary CSV', 'rakeshdhiman-invoice-manager-woocommerce' ), '', false, true ),
+			),
 		);
 		?>
 		<div class="wcdi-pro-compare">

@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Printable shipping address labels for WooCommerce orders.
  *
- * @since 2.1.3
+ * @since 2.1.4
  */
 class WCDI_Shipping_Label {
 
